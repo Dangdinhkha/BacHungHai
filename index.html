@@ -82,6 +82,20 @@ body.nolegend #legend{display:none}
 footer{font-size:11.5px;color:#5b6775;padding:10px 14px 16px}
 @media (max-width:900px){#bHome{display:none}}
 @media (max-width:760px){#side{position:absolute;z-index:900;top:0;bottom:0;box-shadow:2px 0 12px rgba(0,0,0,.25)}header h1 small{display:none}#legend{width:210px}}
+/* cong cu dinh vi va do khoang cach */
+.tl{display:flex;flex-direction:column}
+.tl a{width:34px;height:34px;line-height:34px;text-align:center;font-size:18px;color:#12305A;background:#fff;cursor:pointer;text-decoration:none;border-bottom:1px solid #ccc;user-select:none}
+.tl a:last-child{border-bottom:0}.tl a.on{background:#1F74BA;color:#fff}
+#tbar{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:810;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:6px 10px;font-size:13px;display:none;max-width:calc(100% - 110px);text-align:center}
+#tbar.show{display:block}#tbar b{color:var(--navy);font-variant-numeric:tabular-nums}
+#tbar button{font-size:12px;padding:4px 8px;margin:4px 2px 0;border:1px solid var(--line);background:var(--off);border-radius:5px;cursor:pointer}
+#gbar{position:absolute;left:10px;bottom:30px;z-index:810;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;display:none;max-width:70%;font-variant-numeric:tabular-nums}
+#gbar.show{display:block}#gbar.err{color:#B00020}
+.gps{width:18px;height:18px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 0 0 1px #0B3F7A,0 1px 5px rgba(0,0,0,.5)}
+.mpt{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #D32F2F}
+.mlab span{display:inline-block;transform:translate(8px,-130%);background:#fff;border:1px solid #D32F2F;border-radius:4px;padding:0 4px;font-size:11.5px;font-weight:700;color:#9C1B1B;white-space:nowrap}
+body.measuring #map{cursor:crosshair}
+@media (max-width:760px){#coord{display:none}#gbar{bottom:26px;max-width:calc(100% - 125px)}#tbar{max-width:calc(100% - 70px);left:calc(50% + 22px)}}
 </style>
 </head>
 <body>
@@ -108,6 +122,8 @@ footer{font-size:11.5px;color:#5b6775;padding:10px 14px 16px}
     <div id="map"></div>
     <div id="legend"><div class="lh" id="lh"><span>Chú giải</span><span id="lt">▾</span></div><div class="lb" id="lb"></div></div>
     <div id="coord">–</div>
+    <div id="tbar"></div>
+    <div id="gbar"></div>
   </div>
 </main>
 <script src="leaflet.js"></script>
@@ -288,8 +304,58 @@ function legend(){ let h="", grp="", any=false;
 let terr=0; Object.values(BM).forEach(b=>{ if(b.l&&b.l.on) b.l.on("tileerror",()=>{ if(++terr===6) $("#bnote").textContent="Không tải được ảnh nền trực tuyến (kiểm tra kết nối mạng). Có thể chọn nền sáng, Sentinel-2 lưu sẵn hoặc sử dụng đất, các nền này không cần mạng." })});
 map.on("zoomend",apply);
 map.on("mousemove",e=>{$("#coord").textContent=`${e.latlng.lat.toFixed(5).replace(".",",")}° B   ${e.latlng.lng.toFixed(5).replace(".",",")}° Đ   ·   mức thu phóng ${map.getZoom()}`});
+/* ---------- định vị GPS và đo khoảng cách ---------- */
+map.createPane("tool").style.zIndex=640;
+const fmtD=m=>m<1000?m.toFixed(m<100?1:0).replace(".",",")+" m":(m/1000).toFixed(m<10000?3:2).replace(".",",")+" km";
+const fmtLL=ll=>ll.lat.toFixed(6).replace(".",",")+"° B, "+ll.lng.toFixed(6).replace(".",",")+"° Đ";
+const TL=L.control({position:"topleft"});
+TL.onAdd=()=>{const d=L.DomUtil.create("div","leaflet-bar tl");
+  d.innerHTML='<a id="tGps" role="button" title="Định vị: hiện vị trí đang đứng trên bản đồ">◎</a><a id="tDo" role="button" title="Đo khoảng cách">📏</a>';
+  L.DomEvent.disableClickPropagation(d); return d};
+TL.addTo(map);
+/* định vị */
+let gWatch=null,gMk=null,gAcc=null,gLL=null,gFirst=true,gFollow=true;
+function gStop(){ if(gWatch!==null) navigator.geolocation.clearWatch(gWatch); gWatch=null;
+  [gMk,gAcc].forEach(x=>x&&map.removeLayer(x)); gMk=gAcc=null; gLL=null;
+  $("#tGps").classList.remove("on"); $("#gbar").classList.remove("show","err") }
+function gMsg(s,err){const g=$("#gbar"); g.textContent=s; g.classList.add("show"); g.classList.toggle("err",!!err)}
+function gStart(){
+  if(!("geolocation" in navigator)){gMsg("Trình duyệt này không hỗ trợ định vị.",1);return}
+  if(!window.isSecureContext){gMsg("Định vị chỉ hoạt động khi mở trang qua địa chỉ https (ví dụ GitHub Pages), không hoạt động khi mở tệp trực tiếp trên máy.",1);return}
+  $("#tGps").classList.add("on"); gFirst=true; gFollow=true; gMsg("Đang xác định vị trí…");
+  gWatch=navigator.geolocation.watchPosition(p=>{
+    gLL=L.latLng(p.coords.latitude,p.coords.longitude); const a=p.coords.accuracy||0;
+    if(!gMk){ gAcc=L.circle(gLL,{radius:a,pane:"tool",color:"#1A73E8",weight:1,fillColor:"#1A73E8",fillOpacity:.15,interactive:false}).addTo(map);
+      gMk=L.marker(gLL,{pane:"tool",icon:L.divIcon({className:"",html:'<div class="gps"></div>',iconSize:[18,18],iconAnchor:[9,9]}),title:"Vị trí của bạn",zIndexOffset:1000}).addTo(map) }
+    else { gMk.setLatLng(gLL); gAcc.setLatLng(gLL).setRadius(a) }
+    if(gFirst){ gFirst=false; map.setView(gLL,Math.max(map.getZoom(),15)) } else if(gFollow&&!map.getBounds().pad(-.15).contains(gLL)) map.panTo(gLL);
+    gMsg("Vị trí: "+fmtLL(gLL)+"  ·  sai số ±"+Math.round(a)+" m"+(typeof p.coords.altitude==="number"?"  ·  cao độ GPS "+Math.round(p.coords.altitude)+" m":""));
+  },e=>{ const m={1:"Chưa được cấp quyền định vị. Hãy cho phép trang truy cập vị trí trong cài đặt trình duyệt rồi bấm lại.",2:"Không xác định được vị trí (hãy bật GPS/định vị của thiết bị).",3:"Quá thời gian chờ tín hiệu định vị, đang thử lại…"}[e.code]||"Lỗi định vị.";
+    gMsg(m,1); if(e.code===1){ if(gWatch!==null) navigator.geolocation.clearWatch(gWatch); gWatch=null; $("#tGps").classList.remove("on") } },
+  {enableHighAccuracy:true,maximumAge:5000,timeout:20000}) }
+$("#tGps").onclick=()=>{ if(gWatch===null) gStart(); else if(gLL&&!map.getBounds().pad(-.15).contains(gLL)){gFollow=true; map.setView(gLL,Math.max(map.getZoom(),15))} else gStop() };
+map.on("dragstart",()=>{gFollow=false});
+/* đo khoảng cách */
+let mOn=false,mPts=[],mLine=L.polyline([],{pane:"tool",color:"#D32F2F",weight:3,dashArray:"6 5",interactive:false}),mGrp=L.layerGroup();
+function mDraw(){ mGrp.clearLayers(); mLine.setLatLngs(mPts); let tot=0;
+  mPts.forEach((p,i)=>{ if(i) tot+=mPts[i-1].distanceTo(p);
+    L.marker(p,{pane:"tool",interactive:false,icon:L.divIcon({className:"",html:'<div class="mpt"></div>',iconSize:[10,10],iconAnchor:[5,5]})}).addTo(mGrp);
+    if(i) L.marker(p,{pane:"tool",interactive:false,icon:L.divIcon({className:"lab mlab",html:"<span>"+fmtD(tot)+"</span>",iconSize:[0,0]})}).addTo(mGrp) });
+  const seg=mPts.length>1?mPts[mPts.length-2].distanceTo(mPts[mPts.length-1]):0;
+  $("#tbar").innerHTML=(mPts.length<2?"Chạm hoặc bấm lên bản đồ để chọn "+(mPts.length?"điểm tiếp theo":"điểm đầu"):"Tổng: <b>"+fmtD(tot)+"</b>"+(mPts.length>2?"  ·  đoạn cuối: <b>"+fmtD(seg)+"</b>":"")+"  ·  "+(mPts.length-1)+" đoạn")
+    +'<br><button id="mGps" title="Lấy vị trí GPS hiện tại làm một điểm đo">+ Vị trí của tôi</button><button id="mUndo">Lùi 1 điểm</button><button id="mClr">Xóa</button><button id="mEnd">Đóng</button>';
+  $("#mUndo").onclick=()=>{mPts.pop();mDraw()}; $("#mClr").onclick=()=>{mPts=[];mDraw()}; $("#mEnd").onclick=()=>mSet(false);
+  $("#mGps").onclick=()=>{ if(gLL){mPts.push(L.latLng(gLL.lat,gLL.lng));mDraw()} else { if(gWatch===null) gStart(); gMsg("Chưa có vị trí GPS; chờ định vị xong rồi bấm lại “+ Vị trí của tôi”.",!gWatch) } } }
+function mSet(on){ mOn=on; $("#tDo").classList.toggle("on",on); document.body.classList.toggle("measuring",on); $("#tbar").classList.toggle("show",on);
+  if(on){ map.closePopup(); mLine.addTo(map); mGrp.addTo(map); map.doubleClickZoom.disable(); mDraw() }
+  else { mPts=[]; map.removeLayer(mLine); map.removeLayer(mGrp); mGrp.clearLayers(); map.doubleClickZoom.enable() } }
+$("#tDo").onclick=()=>mSet(!mOn);
+map.on("click",e=>{ if(!mOn) return; map.closePopup(); mPts.push(e.latlng); mDraw() });
+map.on("popupopen",()=>{ if(mOn) map.closePopup() });
+L.DomEvent.disableClickPropagation($("#tbar"));
 const q=new URLSearchParams(location.search); if(q.get("nen")&&BM[q.get("nen")]){bm=q.get("nen"); document.querySelectorAll('input[name=bm]')[Object.keys(BM).indexOf(bm)].checked=true}
 if(q.get("gon")==="1"){document.body.classList.add("noside")}
+if(window.innerWidth<=760){ if(!document.body.classList.contains("noside")) $("#bSide").click(); $("#lh").click() } /* màn hình điện thoại: thu gọn bảng lớp và chú giải để dùng ngoài thực địa */
 apply();
 </script>
 </body>

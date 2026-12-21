@@ -19,6 +19,11 @@ Mở trực tiếp `index.html` bằng trình duyệt. Nền "Ảnh vệ tinh (E
 3. Vào **Settings → Pages**, mục **Build and deployment** chọn *Deploy from a branch*, nhánh `main`, thư mục `/ (root)`, bấm **Save**.
 4. Sau 1–2 phút trang có địa chỉ `https://<tên-tài-khoản>.github.io/webgis-bac-hung-hai/`.
 
+## Công cụ trên bản đồ
+- Nút **◎ Định vị** (góc trên trái): hiện vị trí đang đứng (chấm xanh) và vòng sai số GPS, bản đồ tự bám theo khi di chuyển. Bấm lần nữa để về vị trí hiện tại hoặc tắt. Định vị chỉ hoạt động khi mở trang qua địa chỉ `https` (GitHub Pages) và đã cho phép trình duyệt truy cập vị trí; mở tệp trực tiếp trên máy thì không định vị được.
+- Nút **📏 Đo khoảng cách**: chạm/bấm lần lượt các điểm trên bản đồ để đo; hiện tổng chiều dài và chiều dài cộng dồn tại từng điểm. Có nút lấy vị trí GPS hiện tại làm điểm đo, lùi 1 điểm, xóa, đóng.
+- Trên màn hình điện thoại, bảng lớp và chú giải tự thu gọn khi mở trang.
+
 ## Tham số địa chỉ
 - `?nen=duong` (mặc định) | `esri` | `s2` | `sdd` | `sang` | `osm` – chọn bản đồ nền khi mở trang
 - `?gon=1` – mở trang với bảng lớp bản đồ đã ẩn
