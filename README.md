@@ -28,4 +28,8 @@ Mở trực tiếp `index.html` bằng trình duyệt. Nền "Ảnh vệ tinh (E
 - `?nen=duong` (mặc định) | `esri` | `s2` | `sdd` | `sang` | `osm` – chọn bản đồ nền khi mở trang
 - `?gon=1` – mở trang với bảng lớp bản đồ đã ẩn
 
+## WebGIS kết quả mô hình thủy lực
+Thư mục `ketqua/` chứa trang WebGIS kết quả mô hình MIKE 11 – MIKE 21 FM – MIKE FLOOD (46 kịch bản tiêu, 5 kịch bản tưới): mở `ketqua/index.html`.
+Cập nhật 23/12/2026: KB55, KB56 (cống Cầu Cất), KB45 (tưới), phân vùng tiêu 76 tiểu vùng, trạm bơm tiêu ra sông ngoài, nạo vét kênh và mặt cắt điển hình, ảnh thực địa.
+
 Người biên tập: TS. Đặng Đình Khá - Trường Đại học Khoa học Tự nhiên

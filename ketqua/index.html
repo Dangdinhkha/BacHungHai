@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebGIS kết quả mô hình thủy lực HTTL Bắc Hưng Hải</title>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0E2A3B; --teal:#1F7A8C; --orange:#B25A12; --amber:#F2A65A; --txt:#3D4F5C; --mute:#6B7B86;
+  --paper:#FDFDFB; --off:#F5F6F2; --line:#D9DEDC; --peach:#FBE9D7; --water:#2A78B8; --mapbg:#EEF1EE;
+  --good:#1F7A8C; --bad:#B25A12;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--navy);background:var(--off);font-size:14px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,p{margin:0}
+.app{display:grid;grid-template-rows:56px 1fr;height:100%}
+.top{display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--navy);color:var(--off);min-width:0}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{font-size:11px;color:#A9BCC6;letter-spacing:1.6px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{margin-left:auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;min-width:0}
+.pill b{color:var(--amber);font-weight:700;white-space:nowrap}
+.pill span{font-size:12.5px;color:#D6E0E4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{background:transparent;border:1px solid rgba(255,255,255,.22);color:var(--off);border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tbtn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal)}
+.main{display:grid;grid-template-columns:auto 1fr auto;min-height:0;position:relative}
+.side{background:var(--paper);overflow-y:auto;overflow-x:hidden;min-height:0;transition:width .2s ease}
+#left{width:300px;border-right:1px solid var(--line)}
+#right{width:392px;border-left:1px solid var(--line)}
+.side.hide{width:0!important;border:0!important;box-shadow:none!important}
+.side > .in{padding:14px 16px 28px}
+#left > .in{width:300px} #right > .in{width:392px}
+.sec{padding:4px 0 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.sec:last-child{border-bottom:0}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--teal);margin-bottom:9px}
+.seg{display:grid;gap:5px}
+.seg.c6{grid-template-columns:repeat(6,1fr)}
+.seg button{background:var(--off);border:1px solid var(--line);border-radius:7px;padding:7px 0;font-weight:600;font-size:12.5px}
+.seg button:hover{border-color:var(--teal)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--off);border-color:var(--navy)}
+.seg button.rec::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--amber);margin:2px auto -3px}
+.desc{font-size:12.5px;color:var(--txt);margin:7px 0 12px;min-height:36px}
+.desc b{color:var(--navy)}
+.xlist{display:grid;gap:5px}
+.xlist button{text-align:left;background:var(--off);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:12.5px;line-height:1.35}
+.xlist button b{color:var(--orange)}
+.xlist button[aria-pressed="true"]{background:var(--peach);border-color:var(--orange)}
+.lay{display:grid;gap:2px}
+.lay label{display:flex;align-items:center;gap:9px;padding:5px 4px;border-radius:6px;font-size:13px;cursor:pointer}
+.lay label:hover{background:var(--off)}
+.lay input{accent-color:var(--teal);width:15px;height:15px;margin:0}
+.lay .sw{margin-left:auto;display:inline-block;width:26px;height:8px;border-radius:2px}
+.op{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);padding:2px 4px 6px 28px}
+.op input{flex:1;accent-color:var(--teal)}
+.lg{display:grid;gap:5px;font-size:12.5px;color:var(--txt)}
+.lg div{display:flex;align-items:center;gap:9px}
+.lg i{flex:none;display:inline-block;width:26px;height:12px;border-radius:2px;border:1px solid rgba(14,42,59,.15)}
+.lg i.ln{height:0;border:0;border-top:4px solid var(--water);border-radius:0}
+.lg i.dash{height:0;border:0;border-top:3px dashed var(--orange)}
+.lg svg{flex:none}
+.lgh{font-size:11.5px;font-weight:600;color:var(--navy);margin:10px 0 5px}
+#map{background:var(--mapbg);min-height:0;position:relative;z-index:0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--off);padding:4px;border-radius:9px;margin-bottom:14px;position:sticky;top:0;z-index:2;box-shadow:0 0 0 14px var(--paper)}
+.tabs button{border:0;background:transparent;border-radius:6px;padding:7px 4px;font-size:12.5px;font-weight:600;color:var(--txt)}
+.tabs button[aria-selected="true"]{background:var(--paper);color:var(--navy);box-shadow:0 1px 3px rgba(14,42,59,.15)}
+.pane{display:none} .pane.on{display:block}
+.ttl{font-size:18px;font-weight:700;line-height:1.25;margin-bottom:4px}
+.sub{font-size:12.5px;color:var(--txt);margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.kpi{background:var(--off);border-radius:10px;padding:10px 12px;min-width:0}
+.kpi.dark{background:var(--navy);color:var(--off)}
+.kpi .v{font-size:21px;font-weight:700;line-height:1.15;color:var(--teal);font-variant-numeric:tabular-nums}
+.kpi.dark .v{color:var(--amber)}
+.kpi .l{font-size:11.5px;color:var(--txt);margin-top:2px}
+.kpi.dark .l{color:#D6E0E4}
+.kpi .d{font-size:12px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+.d.good{color:var(--good)} .d.bad{color:var(--bad)} .d.nil{color:var(--mute);font-weight:400}
+.kpi.dark .d.good{color:#8FD3DF} .kpi.dark .d.bad{color:var(--amber)}
+.blk{margin-bottom:16px}
+.blk h3{font-size:12.5px;font-weight:700;margin-bottom:7px}
+.blk .cap{font-size:11.5px;color:var(--mute);margin-top:5px}
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:38px 1fr 62px;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.bar .tr{height:14px;background:var(--off);border-radius:3px;overflow:hidden}
+.bar .fl{height:100%;background:#9FB4BE;border-radius:3px}
+.bar.cur .fl{background:var(--teal)} .bar.cur b{color:var(--teal)}
+.bar span:last-child{text-align:right}
+.bar button{all:unset;cursor:pointer;font-weight:600}
+.stack{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--off)}
+.stack i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--txt);margin-top:6px}
+.keys span{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.keys i{width:9px;height:9px;border-radius:2px;display:inline-block}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.t th{font-weight:600;color:var(--mute);font-size:11px;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+table.t th:first-child,table.t td:first-child{text-align:left;padding-left:0}
+table.t td{padding:5px 6px;border-bottom:1px solid #ECEFEC;text-align:right}
+table.t tr.clk{cursor:pointer} table.t tr.clk:hover td{background:var(--off)}
+.note{font-size:11.5px;color:var(--mute);background:var(--off);border-radius:8px;padding:9px 11px;line-height:1.5}
+.note b{color:var(--txt)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.card{background:var(--off);border-left:4px solid var(--teal);border-radius:8px;padding:9px 12px;margin-bottom:8px}
+.card.o{border-color:var(--orange)} .card.n{background:var(--navy);border-color:var(--amber);color:var(--off)}
+.card h4{margin:0 0 3px;font-size:13px;font-weight:700;color:var(--teal)}
+.card.o h4{color:var(--orange)} .card.n h4{color:var(--amber)}
+.card p{font-size:12.5px;color:var(--txt)} .card.n p{color:#E2E9EC}
+.card.lnk{cursor:pointer} .card.lnk:hover{background:#ECEFEA}
+ol.kn{margin:0;padding:0;list-style:none;counter-reset:k;display:grid;gap:6px}
+ol.kn li{counter-increment:k;display:grid;grid-template-columns:30px 1fr;gap:8px;font-size:12.5px;color:var(--txt)}
+ol.kn li::before{content:counter(k,decimal-leading-zero);font-weight:700;color:var(--teal);font-size:15px}
+ol.kn b{display:block;color:var(--navy)}
+/* map */
+.leaflet-container{font-family:inherit;background:var(--mapbg)}
+.flow{stroke-dasharray:2 13;stroke-linecap:round;animation:run 1.5s linear infinite;pointer-events:none}
+.flow.s2{animation-duration:2.1s} .flow.s3{animation-duration:2.8s;stroke-dasharray:1.5 12}
+.flow.div{stroke-dasharray:3 10;animation-duration:.85s}
+.flow.out{stroke-dasharray:3 9;animation-duration:.8s}
+@keyframes run{from{stroke-dashoffset:15}to{stroke-dashoffset:0}}
+.noflow .flow{display:none}
+@media (prefers-reduced-motion: reduce){.flow{animation:none}.pulse::after{animation:none}}
+.mk{display:flex;align-items:center;gap:5px;white-space:nowrap;transform:translate(-9px,-9px)}
+.mk i{flex:none;width:18px;height:18px;border-radius:4px;background:var(--teal);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(14,42,59,.45);position:relative}
+.mk.cua i{background:var(--navy);transform:rotate(45deg);border-radius:3px}
+.mk.bom i{background:#8A99A3;border-radius:50%}
+.mk.bom.on i{background:var(--orange)}
+.mk.phan i{background:#8A99A3}
+.mk.phan.on i{background:var(--amber)}
+.mk.lay i{background:#fff;border-color:var(--navy);border-radius:50%}
+.mk span{font-size:11.5px;font-weight:600;color:var(--navy);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+.mk em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.5px;padding:1px 5px;border-radius:3px;background:#8A99A3;color:#fff}
+.mk.on em{background:var(--orange)}
+.pulse::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--amber);animation:pl 1.4s ease-out infinite}
+@keyframes pl{from{transform:scale(.5);opacity:1}to{transform:scale(1.5);opacity:0}}
+.mk.mc i{background:#7850A0;border-radius:2px;width:13px;height:13px;transform:rotate(45deg)}
+.mk.mc.in i{background:#E0701A}
+.mk.mc span{font-size:10.5px}
+.mk.ho i{background:#2A78B8;border-radius:50%;width:22px;height:22px}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fig{all:unset;cursor:zoom-in;display:block;background:var(--off);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fig img{display:block;width:100%;height:96px;object-fit:cover;object-position:top left;background:#fff}
+.fig span{display:block;font-size:11.5px;color:var(--txt);padding:5px 8px;line-height:1.3}
+.lb{position:fixed;inset:0;z-index:2000;background:rgba(14,42,59,.86);display:grid;place-items:center;padding:20px;cursor:zoom-out}
+.lb figure{margin:0;max-width:min(1400px,100%);max-height:100%;display:grid;gap:8px}
+.lb img{max-width:100%;max-height:calc(100vh - 90px);background:#fff;border-radius:6px}
+.lb figcaption{color:#fff;font-size:13px;text-align:center}
+.nolabel .mk span,.nolabel .clab,.nolabel .rlab{display:none}
+.clab,.rlab,.qlab{background:transparent;border:0;box-shadow:none;padding:0;font-family:inherit}
+.clab::before,.rlab::before,.qlab::before{display:none}
+.bmap{margin:0 0 10px}.bmap .bt{font-size:12px;font-weight:600;margin-bottom:5px}.bmap .seg button{padding:7px 4px;font-size:12px}.bmap .bn{font-size:11px;color:#5b6b73;margin-top:5px;line-height:1.35}
+#map.onsat{background:#1b2a33}
+.onsat .clab{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}.onsat .rlab{color:#d6efff;text-shadow:0 0 3px #000,0 0 3px #000}
+.clab{font-size:11px;font-weight:600;color:#17568a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+.rlab{font-size:11.5px;font-style:italic;font-weight:500;color:#3f6f8f;letter-spacing:1px}
+.qlab{font-size:11.5px;font-weight:700;color:#fff;background:var(--orange);padding:2px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(14,42,59,.35)}
+.qlab.t{background:var(--navy)}
+.qlab.c{background:#0B6E7A}
+.leaflet-popup-content-wrapper{border-radius:10px;box-shadow:0 6px 24px rgba(14,42,59,.28);color:var(--navy)}
+.leaflet-popup-content{margin:13px 15px;font-size:12.5px;line-height:1.45;min-width:250px}
+.pp h3{font-size:15px;font-weight:700;margin-bottom:1px}
+.pp .tg{font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.pp p{color:var(--txt);margin-top:7px}
+.pp .hl{background:var(--peach);border-radius:6px;padding:6px 8px;color:var(--navy);margin-top:8px}
+.pp table.t{margin-top:6px;font-size:12px}
+.ctl{position:absolute;z-index:500;left:12px;bottom:28px;display:flex;gap:6px;flex-wrap:wrap}
+.ctl button{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;box-shadow:0 1px 4px rgba(14,42,59,.18)}
+.ctl button[aria-pressed="true"]{background:var(--navy);color:var(--off);border-color:var(--navy)}
+.stamp{position:absolute;z-index:500;left:12px;top:12px;background:rgba(253,253,251,.94);border:1px solid var(--line);border-radius:10px;padding:8px 12px;box-shadow:0 1px 4px rgba(14,42,59,.15);max-width:min(430px,calc(100% - 70px))}
+.stamp b{display:block;font-size:13.5px}
+.stamp span{font-size:12px;color:var(--txt)}
+.stamp.base{border-color:var(--orange)} .stamp.base b{color:var(--orange)}
+.north{position:absolute;z-index:500;right:12px;top:86px;width:34px;height:42px;display:grid;place-items:center;background:rgba(253,253,251,.9);border:1px solid var(--line);border-radius:8px;font-weight:700;font-size:11px;line-height:1}
+.load{position:absolute;inset:0;z-index:900;display:grid;place-items:center;background:var(--off);font-weight:600;color:var(--txt)}
+@media (max-width:1080px){
+  .main{grid-template-columns:1fr}
+  .side{position:absolute;top:0;bottom:0;z-index:800;box-shadow:0 0 30px rgba(14,42,59,.3)}
+  #left{left:0} #right{right:0;width:min(392px,100%)} #right > .in{width:auto}
+  .pill span{display:none}
+}
+@media (max-width:560px){.brand span{display:none}.tbtn{padding:7px 8px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>HTTL Bắc Hưng Hải · WebGIS kết quả mô hình thủy lực</b><span>MIKE 11 · MIKE 21 FM · MIKE FLOOD · 46 kịch bản tiêu · 5 kịch bản tưới</span></div>
+    <div class="pill"><b id="pk">KB9</b><span id="pd"></span></div>
+    <button class="tbtn" id="bl" aria-pressed="true">Lớp</button>
+    <button class="tbtn" id="br" aria-pressed="true">Kết quả</button>
+  </header>
+  <div class="main">
+    <aside class="side" id="left"><div class="in">
+      <div class="sec">
+        <div class="eyebrow">Tổ hợp mưa – triều</div>
+        <div class="seg c6" id="sth"></div>
+        <p class="desc" id="dth"></p>
+        <div class="eyebrow">Phương án công trình</div>
+        <div class="seg c6" id="spa"></div>
+        <p class="desc" id="dpa"></p>
+        <div class="eyebrow">Kịch bản đề xuất và kiểm tra</div>
+        <div class="xlist" id="sx"></div>
+      </div>
+      <div class="sec">
+        <div class="eyebrow">Lớp bản đồ</div>
+        <div class="lay" id="lay"></div>
+      </div>
+      <div class="sec">
+        <div class="eyebrow">Chú giải</div>
+        <div class="lgh">Độ sâu ngập lớn nhất</div>
+        <div class="lg">
+          <div><i style="background:#c6e6ff"></i>0,2 – 0,5 m</div>
+          <div><i style="background:#7fbcf2"></i>0,5 – 1,0 m</div>
+          <div><i style="background:#3a86d8"></i>1,0 – 2,0 m</div>
+          <div><i style="background:#1b45a8"></i>2,0 – 3,0 m</div>
+          <div><i style="background:#5b1a8c"></i>&gt; 3,0 m</div>
+        </div>
+        <div class="lgh">Kênh và dòng chảy</div>
+        <div class="lg">
+          <div><i class="ln"></i>Kênh trục; chấm trắng chạy theo hướng tiêu</div>
+          <div><i class="dash"></i>Nước phân từ Kim Sơn khi mở Lực Điền, Tranh</div>
+          <div><i class="dash" style="border-color:#0B6E7A"></i>Nước từ Kim Sơn về Cầu Cất (bơm hoặc âu tự chảy)</div>
+          <div><i class="dash" style="border-color:#0E2A3B"></i>Tiêu ra sông ngoài (tự chảy, bơm)</div>
+        </div>
+        <div class="lgh">Công trình</div>
+        <div class="lg">
+          <div><svg width="26" height="14"><rect x="7" y="1" width="12" height="12" rx="3" fill="#1F7A8C" stroke="#fff" stroke-width="2"/></svg>Cống trên kênh trục</div>
+          <div><svg width="26" height="14"><rect x="8" y="2" width="10" height="10" rx="2" fill="#0E2A3B" stroke="#fff" stroke-width="2" transform="rotate(45 13 7)"/></svg>Cửa tiêu tự chảy</div>
+          <div><svg width="26" height="14"><circle cx="13" cy="7" r="6" fill="#B25A12" stroke="#fff" stroke-width="2"/></svg>Trạm bơm đầu mối (cam: đang bơm)</div>
+          <div><svg width="26" height="14"><rect x="7" y="1" width="12" height="12" rx="3" fill="#F2A65A" stroke="#fff" stroke-width="2"/></svg>Cống phân nước (vàng: mở; xám: đóng)</div>
+        </div>
+        <div class="lgh">Nạo vét kênh (bật lớp để xem)</div>
+        <div class="lg">
+          <div><i style="background:#E0701A;height:6px"></i>Đoạn nạo vét 35 km (đề xuất ban đầu)</div>
+          <div><i style="background:rgba(120,80,160,.4);border-color:#7850A0"></i>Kênh nạo vét toàn hệ thống (PA4)</div>
+          <div><svg width="26" height="14"><rect x="8" y="2" width="10" height="10" fill="#7850A0" stroke="#fff" stroke-width="2" transform="rotate(45 13 7)"/></svg>Mặt cắt điển hình (cam: trong 35 km)</div>
+        </div>
+        <div class="lgh">Phân vùng tiêu (bật lớp để xem)</div>
+        <div class="lg">
+          <div><i style="background:rgba(46,139,87,.3);border-color:#2E8B57"></i>Tự chảy, bơm vào kênh trục · nông nghiệp</div>
+          <div><i style="background:rgba(120,80,160,.3);border-color:#7850A0"></i>Tự chảy, bơm vào kênh trục · đô thị, công nghiệp</div>
+          <div><i style="background:rgba(178,90,18,.3);border-color:#B25A12"></i>Tiêu động lực ra sông ngoài</div>
+        </div>
+        <div class="lgh">Trạm bơm ra sông ngoài: Q bơm / Q tiêu thiết kế</div>
+        <div class="lg">
+          <div><i style="background:#1F7A8C"></i>Từ 90 % trở lên</div>
+          <div><i style="background:#A9D3D9"></i>70 – 90 %</div>
+          <div><i style="background:#F2A65A"></i>50 – 70 %</div>
+          <div><i style="background:#B25A12"></i>Dưới 50 %</div>
+          <div><i style="background:#9AA5AB"></i>Chưa có trạm trong Bảng 36</div>
+          <div><svg width="26" height="14"><circle cx="13" cy="7" r="5" fill="#0E2A3B" stroke="#fff" stroke-width="1.5"/></svg>Trạm bơm Bảng 36 (cỡ theo công suất)</div>
+        </div>
+        <div class="lgh">Nền</div>
+        <div class="lg">
+          <div><i style="background:rgba(178,90,18,.22);border-color:#B25A12"></i>Khu công nghiệp</div>
+          <div><i style="background:rgba(120,80,160,.2);border-color:#7850A0"></i>Khu đô thị, sân bay</div>
+          <div><i style="background:linear-gradient(90deg,#c9dfdc,#ecf1e2,#dac69c)"></i>Địa hình: thấp → cao</div>
+        </div>
+      </div>
+    </div></aside>
+    <div id="map">
+      <div class="stamp" id="stamp"><b></b><span></span></div>
+      <div class="north">B<svg width="14" height="18" viewBox="0 0 14 18"><path d="M7 0l6 17-6-4-6 4z" fill="#0E2A3B"/></svg></div>
+      <div class="ctl">
+        <button id="bcmp" aria-pressed="false" title="Đổi qua lại bản đồ ngập của kịch bản và của mốc so sánh">Xem mốc so sánh</button>
+        <button id="bfit">Toàn vùng</button>
+      </div>
+      <div class="load" id="load">Đang tải dữ liệu mô hình…</div>
+    </div>
+    <aside class="side" id="right"><div class="in">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-t="kq">Kết quả</button>
+        <button role="tab" aria-selected="false" data-t="ct">Công trình</button>
+        <button role="tab" aria-selected="false" data-t="kl">Kết luận</button>
+      </div>
+      <div class="pane on" id="p-kq"></div>
+      <div class="pane" id="p-ct"></div>
+      <div class="pane" id="p-kl"></div>
+    </div></aside>
+  </div>
+</div>
+<script src="leaflet.js"></script>
+<script>window.__OFF=true</script>
+<script src="data/base.js"></script>
+<script src="data/scen.js"></script>
+<script src="data/them.js"></script>
+<script src="data/xa.js"></script>
+<script>
+"use strict";
+const TH={1:"Mưa P = 10 % · triều P = 10 % dạng 2024 (bất lợi nhất)",2:"Mưa P = 10 % · triều P = 10 % dạng 2017",3:"Mưa P = 10 % · triều P = 20 % dạng 2017",4:"Mưa P = 10 % · triều thực tế (thấp)",5:"Mưa P = 20 % · triều thực tế",6:"Mưa P = 50 % · triều thực tế"};
+const PA={1:["Hiện trạng","Công trình và lòng dẫn hiện trạng"],2:["Nâng cấp cống, kè, nạo vét 35 km","Nâng cấp các cống, kè kênh Kim Sơn, nạo vét 35 km; chưa có trạm bơm"],3:["Thêm hai trạm bơm đầu mối","PA2 + TB Nam Kẻ Sặt 90 m³/s, TB Cầu Cất 60 m³/s (phương án đầu tư)"],4:["Nạo vét toàn hệ thống","PA3 + nạo vét toàn bộ kênh trục (mục tiêu hoàn chỉnh)"],5:["Mở cống Lực Điền, Tranh","PA4 + mở cống Lực Điền, cống Tranh để phân nước từ kênh Kim Sơn"],6:["TB Nam Kẻ Sặt 60 m³/s","Như PA3 nhưng TB Nam Kẻ Sặt 60 m³/s"]};
+const EX={37:["KB37","Phương án chọn: PA3 + mở rộng Kênh Cầu 4 × 7 m; Neo, Bá Thủy 2 × 25 m (TH2)",7,true],38:["KB38","Tiêu triệt để toàn hệ thống: như KB37, chỉ tính 1 chiều, không cho tràn bờ (TH2)",37,true],39:["KB39","KB37 + nhóm giải pháp tiêu cho KCN, đô thị (TH2)",7,true],41:["KB41","Hiện trạng, mưa 10 % + BĐKH và thay đổi sử dụng đất",7,false],42:["KB42","PA3, mưa 10 % + BĐKH và thay đổi sử dụng đất",41,true],44:["KB44","Hiện trạng, mưa 2 % + BĐKH và thay đổi sử dụng đất",7,false],43:["KB43","PA3, mưa 2 % + BĐKH và thay đổi sử dụng đất",44,true],
+ 55:["KB55","Chuyển âu Cầu Cất thành cống tiêu 40 m, giữ TB 60 m³/s (công trình như KB37, triều thực tế TH4)",56,true,"Mưa P = 10 % · triều thực tế như TH4"],56:["KB56","Âu Cầu Cất đóng, chỉ bơm 60 m³/s (công trình như KB37, triều thực tế TH4)",19,true,"Mưa P = 10 % · triều thực tế như TH4"],45:["KB45","Cấp nước tưới mùa khô tháng 3/2024, công trình sau nâng cấp (kèm KB51 – KB54)",45,false,"Biên mực nước mùa khô tháng 3/2024"]};
+const exTh=kb=>(EX[kb]&&EX[kb][4])||"Biên triều như TH2";
+const PH={neo:[["img/td_neo.jpg","Cống Neo – ảnh thực địa"]],bathuy:[["img/td_bathuy.jpg","Cống Bá Thủy – ảnh thực địa"]],lucdien:[["img/td_lucdien.jpg","Âu Lực Điền – ảnh thực địa"]],caucat:[["img/td_caucat_au.jpg","Âu Cầu Cất – ảnh thực địa"],["img/td_caucat_kv.jpg","Khu vực Cầu Cất – ảnh thực địa"],["img/td_kenhcaucat.jpg","Khu vực kênh Cầu Cất – ảnh thực địa"]],"bom:My Động":[["img/td_mydong.jpg","Trạm bơm My Động – ảnh thực địa"]]};
+const phHtml=a=>`<div class="figs" style="margin-top:8px">`+a.map(([f,c])=>`<button class="fig" data-fig="${f}" data-cap="${c}"><img src="${f}" alt="${c}" loading="lazy" style="object-position:center"><span>${c}</span></button>`).join("")+`</div>`;
+let T;
+const CC=["#c6e6ff","#7fbcf2","#3a86d8","#1b45a8","#5b1a8c"], CN=["0,2 – 0,5","0,5 – 1","1 – 2","2 – 3","> 3 m"];
+const ST={
+ kenhcau:{tg:"Cống trên kênh Kim Sơn",H:"TL Kênh Cầu",Q:"Kênh Cầu",V:"Kênh Cầu",qm:"4 × 7 m + thông thuyền 10 m",ht:"Hiện trạng khẩu độ 19,2 m; thiết kế sơ bộ 4 × 5 m",kl:"Thiết kế sơ bộ 4 × 5 m xấp xỉ hiện trạng. Đề xuất 4 × 7 m: vận tốc qua cống giảm từ 1,20 xuống 0,87 m/s, đủ cho lưu lượng kiểm tra 180 m³/s. Chênh mực nước thượng – hạ lưu trong mô hình chỉ khoảng 1 cm."},
+ lucdien:{tg:"Cống phân nước Kim Sơn → Điện Biên",H:"TL Lực Điền",Q:"Lực Điền",V:"Lực Điền",qm:"1 × 10 m",kl:"Mở cống hạ mực nước kênh Kim Sơn tại cống 21 – 45 cm, diện ngập trong các KCN giảm 25 – 95 %. Chỉ mở khi triều thấp và TB Nam Kẻ Sặt còn dư công suất."},
+ tranh:{tg:"Cống phân nước Kim Sơn → Tây Kẻ Sặt",H:"TL Tranh",Q:"Tranh (cũ)",Q2:"Tranh (mới)",V:"Tranh (cũ)",qm:"3 × 3,5 m + thông thuyền 10 m (cống mới)",kl:"Cùng với Lực Điền chuyển nước từ kênh Kim Sơn xuống Tây Kẻ Sặt. Khi triều cao tổng diện ngập toàn vùng tăng, nên vận hành có điều kiện."},
+ laccau:{tg:"Cống trên kênh Lạc Cầu",Q:"Lạc Cầu",V:"Lạc Cầu",qm:"3 × 3,5 m",kl:"Q thiết kế 46 m³/s theo KB37; kiểm tra 86 m³/s với mưa 2 %."},
+ bangngang:{tg:"Cống cuối kênh Điện Biên",H:"TL Bằng Ngang",Q:"Bằng Ngang",V:"Bằng Ngang",qm:"1 × 10 m",kl:"Q thiết kế 46 m³/s theo KB37; kiểm tra 126 m³/s với mưa 2 %."},
+ neo:{tg:"Cống trên sông Cửu An",H:"TL Neo",Q:"Neo",V:"Neo",qm:"2 × 25 m + âu 10 m",ht:"Hiện trạng 5 cửa 8 × 4,5 m, đáy −3,0 m; thiết kế sơ bộ 2 × 20 m",kl:"Lưu lượng qua cống tăng 1,5 – 2,3 lần khi nạo vét toàn hệ thống (136 → 294 – 335 m³/s). Mở rộng 2 × 25 m giảm vận tốc 18 % (0,65 → 0,53 m/s)."},
+ bathuy:{tg:"Cống trên kênh Kim Sơn – Đình Đào",H:"TL Bá Thủy",Q:"Bá Thủy",qm:"2 × 25 m + âu 10 m",ht:"Hiện trạng 5 cửa 8 × 5,15 m, đáy −3,5 m; thiết kế sơ bộ 2 × 20 m",kl:"Đề xuất 2 × 25 m để đáp ứng lưu lượng tăng khi nạo vét. Kết quả tại cống có dao động số ở một số kịch bản: lưu lượng hiển thị là trung vị trượt, không hiển thị vận tốc.",osc:true},
+ antho:{tg:"Cửa tiêu tự chảy ra sông Luộc",H:"TL An Thổ",Q:"An Thổ",dv:"AT_Vmax",gio:"gioAT",vol:"at",qm:"3 × 20 m + âu 10 m",kl:"Cống mới làm Q max tăng 8 – 20 %, lượng tiêu tăng 10 – 22 %; khi kênh trục được nạo vét lưu lượng lên 524 – 558 m³/s. Mở rộng 3 × 20 m là cần thiết. Lấy nước ngược mùa khô: bề rộng thông nước 60 m (70 m khi mở âu) so với 56 m hiện trạng, khẩu độ tăng 7 – 25 %; lượng lấy do thời gian triều cao hơn mực nước trong đồng và độ mặn quyết định."},
+ cauxe:{tg:"Cửa tiêu tự chảy ra sông Thái Bình",H:"TL Cầu Xe",Q:"Cầu Xe",dv:"CX_Vmax",gio:"gioCX",vol:"cx",kl:"Cửa tiêu tự chảy lớn nhất của hệ thống; thời gian mở tiêu phụ thuộc mực nước triều."},
+ nks:{tg:"Trạm bơm đầu mối xây mới",H:"TL TB Nam Kẻ Sặt",hl:"Mực nước bể hút lớn nhất",pump:"NKS",vol:"nks",qm:"90 m³/s",kl:"Hạ mực nước bể hút 56 cm, tiêu cho vùng trũng Tây Kẻ Sặt và Nam Kẻ Sặt. Quy mô 90 m³/s giảm thêm 893 – 1.136 ha so với 60 m³/s. Cần thiết; giữ 90 m³/s."},
+ caucat:{tg:"Âu thuyền và trạm bơm xây mới",H:"TL Cầu Cất",pump:"CCb",gio:"gioCC",vol:"tbcc",vol2:"cc",qm:"60 m³/s (xem xét 75 – 90 m³/s)",kl:"Âu tự chảy 98 – 111 giờ khi triều thấp nhưng chỉ 0 – 16 giờ khi sông có lũ. Trạm bơm là cửa tiêu chủ động khi âu không tự chảy; hệ số tải 0,93 ở TH1. Chuyển âu thành cống 40 m (KB55): tự chảy 104 giờ, 42,5 triệu m³ khi triều thấp."},
+ xuanquan:{tg:"Cống lấy nước từ sông Hồng",kl:"Đầu mối cấp nước tưới của hệ thống; đóng trong các kịch bản tiêu."}
+};
+const CAN={"Kênh Kim Sơn":["Trục tiêu phía bắc, nhận nước của dải KCN, đô thị; nước về cống Bá Thủy và Cầu Cất.",["HL Báo Đáp","Kim Sơn MC4","TL Kênh Cầu","TL Lực Điền","TL Tranh","TL Bá Thủy","TL Cầu Cất"]],"Kênh Cửu An":["Trục tiêu phía nam, qua cống Neo về cửa tiêu Cầu Xe – An Thổ.",["TL Neo"]],"Kênh Đình Đào":["Nối kênh Kim Sơn tại Bá Thủy với cửa tiêu Cầu Xe – An Thổ.",["TL Bá Thủy"]],"Kênh Điện Biên":["Nối kênh Kim Sơn (cống Lực Điền) với sông Cửu An (cống Bằng Ngang).",["TL Lực Điền","TL Bằng Ngang"]],"Kênh Tây Kẻ Sặt":["Nối kênh Kim Sơn (cống Tranh) với sông Cửu An, qua vùng trũng Tây Kẻ Sặt.",["TL Tranh"]],"Kênh Tràng Kỷ":["Tiêu vùng phía bắc về kênh Kim Sơn.",[]],"Kênh Nam Kẻ Sặt":["Kênh dẫn nước về trạm bơm Nam Kẻ Sặt.",["TL TB Nam Kẻ Sặt"]],"Kênh Cầu Xe":["Kênh xả sau cống Cầu Xe ra sông Thái Bình.",["TL Cầu Xe"]],"Kênh An Thổ":["Kênh dẫn về cống An Thổ, tiêu ra sông Luộc.",["TL An Thổ"]]};
+const nf=(v,d=0)=>v==null||isNaN(v)?"–":Number(v).toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let B,S,map,state={th:2,pa:3,ex:37,cmp:false},L_={},flood,stm={},labs=[],xaLoaded=false;
+
+const kbOf=()=>state.ex||6*(state.th-1)+state.pa;
+const baseOf=kb=>kb<=36?6*(Math.floor((kb-1)/6))+1:EX[kb][2];
+const pumpsOn=kb=>kb<=36?((kb-1)%6+1)>=3:EX[kb][3];
+const divOn=kb=>kb<=36&&((kb-1)%6+1)===5;
+const kbName=kb=>kb<=36?`PA${(kb-1)%6+1} · TH${Math.floor((kb-1)/6)+1}`:EX[kb][1];
+const img=kb=>`img/kb${kb===39?50:kb}.png`;
+function ccInfo(kb){const d=S[kb]||{}, m=d.dm||{}, v=d.vol||{};
+  const bom=m.CCb_Qmax>0||v.tbcc>0||(!d.dm&&pumpsOn(kb)), au=m.gioCC>0||m.CC_Qmax>0||v.cc>0;
+  return {on:bom||au,bom,au,m,v};}
+const hasR=kb=>kb!==38&&kb!==45, isSol=kb=>kb===38||kb===39;
+let solRef={};
+
+function delta(cur,base,unit,d=0,inv=false){
+  if(cur==null||base==null) return `<div class="d nil">chưa có số liệu so sánh</div>`;
+  const df=cur-base; if(Math.abs(df)<Math.pow(10,-d)/2) return `<div class="d nil">không đổi so với mốc</div>`;
+  const pc=base?df/base*100:null, good=inv?df>0:df<0;
+  return `<div class="d ${good?"good":"bad"}">${df>0?"+":"−"}${nf(Math.abs(df),d)} ${unit}${pc!=null?` (${df>0?"+":"−"}${nf(Math.abs(pc),1)} %)`:""}</div>`;
+}
+
+function init(){
+  map=L.map("map",{zoomSnap:.25,zoomDelta:.5,minZoom:9.5,maxZoom:15,attributionControl:false,zoomControl:false,maxBoundsViscosity:.7});
+  L.control.zoom({position:"topright"}).addTo(map); L.control.scale({imperial:false,position:"bottomright"}).addTo(map);
+  [["sat",190],["dem",200],["river",300],["flood",350],["bound",360],["tv",352],["kcn",380],["solw",395],["canal",400],["sol",405],["flowp",410],["div",420]].forEach(([n,z])=>{map.createPane(n).style.zIndex=z});
+  map.getPane("flowp").style.pointerEvents="none"; map.getPane("flood").style.pointerEvents="none"; map.getPane("dem").style.pointerEvents="none"; map.getPane("sat").style.pointerEvents="none";
+  const zb=L.polygon(B.zone.map(p=>p)).getBounds(); map.fitBounds(zb.pad(.03)); map.setMaxBounds(zb.pad(.6));
+  $("#bfit").onclick=()=>map.flyToBounds(zb.pad(.03),{duration:.6});
+  // nền
+  L_.dem=L.imageOverlay("img/dem.png",B.dem.bounds,{pane:"dem",opacity:.9});
+  L_.sat=L.imageOverlay("img/sat.jpg",B.dem.bounds,{pane:"sat"});
+  if(window.__OFF) L_.esri=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{pane:"sat",maxZoom:19,maxNativeZoom:18});
+  L_.rivers=L.layerGroup(B.rivers.map(r=>L.polygon(r.c,{pane:"river",stroke:true,color:"#6fa3c4",weight:1,fillColor:"#a9cde3",fillOpacity:1,interactive:false})));
+  const rl={"Sông Hồng":[20.86,105.955],"Sông Đuống":[21.075,106.12],"Sông Thái Bình":[20.975,106.345],"Sông Luộc":[20.668,106.2],"Sông Kinh Thầy":[21.01,106.47],"Sông Văn Úc":[20.775,106.535]};
+  Object.entries(rl).forEach(([n,p])=>labs.push(L.tooltip({permanent:true,direction:"center",className:"rlab",pane:"river"}).setLatLng(p).setContent(n)));
+  L_.zone=L.polygon(B.zone,{pane:"bound",color:"#0E2A3B",weight:2,dashArray:"7 5",fill:false,interactive:false});
+  flood=L.imageOverlay(img(9),B.flood.bounds,{pane:"flood",opacity:.82}); L_.flood=flood;
+  // KCN
+  L_.kcn=L.layerGroup(B.kcn.map(k=>{
+    const ind=k.loai==="KCN", col=ind?"#B25A12":"#7850A0";
+    const pl=L.polygon(k.c,{pane:"kcn",color:col,weight:1.4,dashArray:k.tt==="Quy hoạch"?"4 4":null,fillColor:col,fillOpacity:.2});
+    pl.bindPopup(()=>popKcn(k)); pl.on("mouseover",()=>pl.setStyle({fillOpacity:.4})).on("mouseout",()=>pl.setStyle({fillOpacity:.2})); return pl;}));
+  // tiểu vùng tiêu và trạm bơm ra sông ngoài
+  T=window.__T; Object.assign(S,T.S);
+  const hov=(pl,a,b)=>pl.on("mouseover",()=>pl.setStyle({fillOpacity:b})).on("mouseout",()=>pl.setStyle({fillOpacity:a}));
+  L_.tv=L.layerGroup(T.tv.map(z=>{const col=TVC(z), pl=L.polygon(z.c,{pane:"tv",color:col,weight:1.3,fillColor:col,fillOpacity:.18}); pl.bindPopup(()=>popTv(z),{maxWidth:340}); return hov(pl,.18,.4);}));
+  L_.dl=L.layerGroup(T.tv.filter(z=>z.g).map(z=>{const g=T.nhom[z.g], pl=L.polygon(z.c,{pane:"tv",color:"#0E2A3B",weight:1.3,fillColor:DLC(g&&g.n?g.pc:null),fillOpacity:.62}); pl.bindPopup(()=>popTv(z),{maxWidth:340}); return hov(pl,.62,.85);})
+    .concat(T.bom.map(b=>{const m=L.circleMarker(b.p,{pane:"sol",radius:4+Math.sqrt(b.q)*1.5,color:"#fff",weight:1.5,fillColor:"#0E2A3B",fillOpacity:.95}); m.bindPopup(()=>popBom(b),{maxWidth:330}); m.bindTooltip("TB "+b.n+" · "+nf(b.q,1)+" m³/s",{direction:"top"}); return m;})));
+  L_.nv=L.layerGroup(T.pa4.map(p=>{const l=L.polyline(p.c,{pane:"solw",color:"#7850A0",weight:13,opacity:.35,lineCap:"butt"}); l.bindPopup(`<div class="pp"><div class="tg">PA4 · nạo vét toàn hệ thống</div><h3>${esc(p.n)}</h3><table class="t"><tr><td>Mặt cắt được mở rộng</td><td>${p.nmo} / ${p.nt}</td></tr><tr><td>Diện tích ướt dưới +2,0 m (trung vị)</td><td>+${nf((p.r-1)*100)} %</td></tr><tr><td>Cao độ đáy trung vị (m)</td><td>${nf(p.zht,2)} → ${nf(p.zpa,2)}</td></tr></table><p style="color:var(--mute);font-size:11.5px">So mặt cắt PA4 (KB10) với hiện trạng (KB7); chỉ tính các mặt cắt có diện tích tăng trên 5 %.</p></div>`,{maxWidth:320}); return l;})
+    .concat(T.seg35.map(g=>{const l=L.polyline(g.c,{pane:"sol",color:"#E0701A",weight:6,opacity:.95,lineCap:"butt"}); l.bindPopup(`<div class="pp"><div class="tg">Nạo vét 35 km · đề xuất ban đầu</div><h3>${esc(g.n)}</h3><p>Đoạn K${kch(g.c0)} – K${kch(g.c1)}, dài ${nf(g.L)} m (lý trình theo mô hình MIKE 11).</p><p style="color:var(--mute);font-size:11.5px">Vị trí theo tệp kenh.kmz; tổng 13 đoạn dài 35,1 km.</p></div>`,{maxWidth:300}); return l;}))
+    .concat(T.mc.map(m=>{const k=L.marker(m.p,{icon:L.divIcon({className:"",html:`<div class="mk mc ${m.in35?"in":""}"><i></i><span>MC K${kch(m.ch)}</span></div>`,iconSize:[0,0]}),title:m.n}); k.bindPopup(()=>popMc(m),{maxWidth:360,minWidth:330}); return k;})));
+  map.on("popupopen",e=>{const el=e.popup.getElement(); if(el) el.querySelectorAll("[data-fig]").forEach(b=>b.onclick=()=>showFig(b.dataset.fig,b.dataset.cap))});
+  // kênh
+  const cst=k=>k===1?{color:"#2A78B8",weight:4.2}:k===2?{color:"#3D8FC9",weight:2.6}:{color:"#7FB2D6",weight:1.3};
+  const mk=c=>{const pl=L.polyline(c.c,Object.assign({pane:"canal",lineCap:"round",lineJoin:"round"},cst(c.k)));
+    pl.bindPopup(()=>popCanal(c)); pl.on("mouseover",()=>pl.setStyle({color:"#0E2A3B"})).on("mouseout",()=>pl.setStyle(cst(c.k))); return pl;};
+  L_.kmain=L.layerGroup(B.canals.filter(c=>c.k<3).map(mk)); L_.kminor=L.layerGroup(B.canals.filter(c=>c.k===3).map(mk));
+  B.canals.filter(c=>c.k===1||["Kênh Nam Kẻ Sặt","Kênh Bần – Vũ Xá","Kênh Cầu Xe"].includes(c.n)).forEach(c=>{
+    const p=c.c[Math.floor(c.c.length*(c.n==="Kênh Kim Sơn"?.42:.5))];
+    labs.push(L.tooltip({permanent:true,direction:"top",offset:[0,-3],className:"clab",pane:"canal"}).setLatLng(p).setContent(c.n.replace("Kênh ","K. ")));});
+  L_.labels=L.layerGroup(labs);
+  // dòng chảy
+  const fl=f=>L.polyline(f.c,{pane:"flowp",color:f.k===3?"#EAF4FB":"#FFFFFF",weight:f.k===1?2.6:f.k===2?2:1.3,opacity:f.k===3?.85:1,className:"flow s"+f.k,interactive:false});
+  L_.flowA=L.layerGroup(B.flowA.map(fl)); L_.flowB=L.layerGroup(B.flowB.map(fl));
+  L_.div=L.layerGroup(B.div.flatMap(d=>[L.polyline(d.c,{pane:"div",color:"#B25A12",weight:6,opacity:.9,interactive:false,lineCap:"round"}),L.polyline(d.c,{pane:"div",color:"#FBE9D7",weight:2.6,className:"flow div",interactive:false})]));
+  L_.outs=L.layerGroup(); L_.sol=L.layerGroup();
+  L_.cc=L.layerGroup([L.polyline(B.cc,{pane:"div",color:"#0B6E7A",weight:6,opacity:.92,interactive:false,lineCap:"round"}),L.polyline(B.cc,{pane:"div",color:"#DDF3F6",weight:2.6,className:"flow div",interactive:false})]);
+  // công trình
+  L_.st=L.layerGroup(B.st.map(s=>{
+    const m=L.marker(s.p,{icon:L.divIcon({className:"",html:mkHtml(s),iconSize:[0,0]}),title:s.n,keyboard:true,alt:s.n});
+    m.bindPopup(()=>popSt(s),{maxWidth:330,offset:[0,-6]}); stm[s.id]={m,s}; return m;}));
+  buildUI(); readHash()||update(); addEventListener("hashchange",readHash);
+  $("#load").remove();
+}
+function readHash(){
+  const m=/^#kb(\d+)(?:-([a-z]+))?$/.exec(location.hash); if(!m) return false; const k=+m[1];
+  if(k>=1&&k<=36){state.th=Math.floor((k-1)/6)+1; state.pa=(k-1)%6+1; state.ex=null} else if(EX[k]) state.ex=k; else return false;
+  update(); if(m[2]&&stm[m[2]]) goSt(m[2]); return true;
+}
+function mkHtml(s){
+  const kb=kbOf(), on=(s.t==="bom"&&pumpsOn(kb))||(s.t==="phan"&&divOn(kb));
+  const tag=s.t==="phan"?`<em>${on?"MỞ":"ĐÓNG"}</em>`:"";
+  return `<div class="mk ${s.t} ${on?"on":""}"><i class="${on&&s.t==="phan"?"pulse":""}"></i><span>${esc(s.n.replace("Trạm bơm","TB").replace("Âu và trạm bơm","Âu, TB"))}</span>${tag}</div>`;
+}
+const LAYERS=[["flood","Ngập lớn nhất (kết quả 2 chiều)",1,"#3a86d8"],["flow","Hiệu ứng dòng chảy trong kênh",1,"#fff"],["kmain","Kênh trục, kênh chính",1,"#2A78B8"],["kminor","Kênh nhánh trong mô hình",1,"#7FB2D6"],["st","Công trình đầu mối, cống",1,"#1F7A8C"],["sol","Giải pháp tôn bờ, mở rộng kênh, hồ điều hòa (KB38, KB39)",1,"#B3261E"],["kcn","Khu công nghiệp, đô thị",1,"#B25A12"],["nv","Nạo vét kênh: 35 km (đề xuất ban đầu), toàn hệ thống (PA4), mặt cắt điển hình",0,"#E0701A"],["tv","Phân vùng tiêu theo báo cáo (76 tiểu vùng)",0,"#2E8B57"],["dl","Tiêu động lực ra sông ngoài: trạm bơm Bảng 36, mức đáp ứng",0,"#F2A65A"],["labels","Tên kênh, sông, công trình",1,null],["zone","Ranh giới vùng tiêu",1,"#0E2A3B"],["rivers","Sông ngoài",1,"#b9d3e4"],["dem","Địa hình (DEM)",1,"#dac69c"],["xa","Ranh giới xã, phường",0,"#9aa7ad"]];
+const vis={}, chk={}; let bmap=(new URLSearchParams(location.search).get("nen")==="sat")?"sat":"dem";
+const BMAP=[["dem","Địa hình"],["sat","Vệ tinh Sentinel-2"]]; if(window.__OFF) BMAP.push(["esri","Vệ tinh Esri (cần mạng)"]);
+function buildUI(){
+  const sth=$("#sth"), spa=$("#spa");
+  for(let i=1;i<=6;i++){
+    const b=document.createElement("button"); b.textContent="TH"+i; b.title=TH[i]; b.onclick=()=>{state.th=i;state.ex=null;update()}; sth.append(b);
+    const p=document.createElement("button"); p.textContent="PA"+i; p.title=PA[i][1]; if(i===3||i===4)p.className="rec"; p.onclick=()=>{state.pa=i;state.ex=null;update()}; spa.append(p);
+  }
+  const sx=$("#sx");
+  [37,38,39,55,56,41,42,44,43,45].forEach(k=>{const b=document.createElement("button"); b.dataset.k=k; b.innerHTML=`<b>${EX[k][0]}</b> · ${esc(EX[k][1])}`; b.onclick=()=>{state.ex=state.ex===k?null:k;update()}; sx.append(b)});
+  const lay=$("#lay");
+  const bm=document.createElement("div"); bm.className="bmap"; bm.innerHTML=`<div class="bt">Ảnh nền</div><div class="seg" style="grid-template-columns:repeat(${BMAP.length},1fr)">`+BMAP.map(([k,n])=>`<button data-b="${k}" aria-pressed="${k===bmap}">${n}</button>`).join("")+`</div><div class="bn" id="bnote"></div>`; lay.append(bm);
+  bm.querySelectorAll("button").forEach(b=>b.onclick=()=>{bmap=b.dataset.b; bm.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); applyLayers()});
+  LAYERS.forEach(([id,name,on,col])=>{
+    vis[id]=!!on; const l=document.createElement("label");
+    l.innerHTML=`<input type="checkbox" ${on?"checked":""}><span>${name}</span>${col?`<i class="sw" style="background:${col};${col==="#fff"?"border:1px dashed #2A78B8":""}"></i>`:""}`;
+    chk[id]=l.querySelector("input"); chk[id].onchange=e=>{vis[id]=e.target.checked; applyLayers()}; lay.append(l);
+    if(id==="flood"){const o=document.createElement("div"); o.className="op"; o.innerHTML=`Độ đậm<input type="range" min="20" max="100" value="82" aria-label="Độ đậm lớp ngập">`; o.querySelector("input").oninput=e=>flood.setOpacity(e.target.value/100); lay.append(o);}
+  });
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+    document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t));});
+  const tg=(btn,el)=>{btn.onclick=()=>{const h=el.classList.toggle("hide"); btn.setAttribute("aria-pressed",!h); setTimeout(()=>map.invalidateSize(),230)}};
+  tg($("#bl"),$("#left")); tg($("#br"),$("#right"));
+  if(innerWidth<=1080){$("#left").classList.add("hide");$("#bl").setAttribute("aria-pressed",false);$("#right").classList.add("hide");$("#br").setAttribute("aria-pressed",false)}
+  $("#bcmp").onclick=()=>{state.cmp=!state.cmp; update()};
+  $("#p-kl").innerHTML=klHtml();
+  $("#p-kl").querySelectorAll("[data-st]").forEach(e=>e.onclick=()=>goSt(e.dataset.st));
+}
+function setL(l,on){if(!l)return; if(on){if(!map.hasLayer(l))l.addTo(map)}else if(map.hasLayer(l))map.removeLayer(l)}
+function applyLayers(){
+  const kb=kbOf(), pu=pumpsOn(kb), show=state.cmp?baseOf(kb):kb;
+  setL(L_.flood,vis.flood&&hasR(show)); setL(L_.sol,vis.sol&&isSol(kb));
+  ["kmain","kminor","st","kcn","zone","rivers","tv","dl","nv"].forEach(k=>setL(L_[k],vis[k]));
+  const sat=bmap!=="dem"; setL(L_.dem,vis.dem&&!sat); setL(L_.sat,bmap==="sat"); setL(L_.esri,bmap==="esri");
+  $("#map").classList.toggle("onsat",sat); L_.rivers.eachLayer(l=>l.setStyle(sat?{fillOpacity:0,opacity:.9,color:"#9fd6ff"}:{fillOpacity:1,opacity:1,color:"#6fa3c4"})); L_.zone.setStyle({color:sat?"#ffffff":"#0E2A3B"});
+  if(chk.dem) chk.dem.disabled=sat; $("#bnote").textContent=bmap==="sat"?"Sentinel-2 cloudless 2016 của EOX IT Services GmbH (chứa dữ liệu Copernicus Sentinel 2016 đã xử lý), độ phân giải khoảng 15 m.":bmap==="esri"?"Esri World Imagery · Nguồn: Esri, Maxar, Earthstar Geographics.":"";
+  setL(L_.labels,vis.labels); $("#map").classList.toggle("nolabel",!vis.labels);
+  setL(L_.flowA,vis.flow&&!pu); setL(L_.flowB,vis.flow&&pu); setL(L_.div,vis.flow&&divOn(kb)); setL(L_.cc,vis.flow&&ccInfo(kb).on); setL(L_.outs,vis.flow);
+  if(vis.xa&&!xaLoaded){xaLoaded=true; Promise.resolve(window.__X).then(X=>{
+      L_.xa=L.layerGroup(X.map(x=>{const pl=L.polygon(x.c,{pane:"bound",color:"#8b989e",weight:.8,fillColor:"#fff",fillOpacity:.01}); pl.bindPopup(()=>popXa(x)); pl.on("mouseover",()=>pl.setStyle({weight:2,color:"#0E2A3B"})).on("mouseout",()=>pl.setStyle({weight:.8,color:"#8b989e"})); return pl;}));
+      setL(L_.xa,vis.xa);}).catch(()=>{xaLoaded=false});}
+  else setL(L_.xa,vis.xa);
+}
+function outs(kb){
+  const d=S[kb]||{}, v=d.vol||{}, pu=pumpsOn(kb); L_.outs.clearLayers();
+  B.outs.forEach(o=>{
+    const auOnly=o.id==="caucat"&&!pu&&ccInfo(kb).au; const pump=(o.id==="nks"||o.id==="caucat")&&!auOnly; if(pump&&!pu) return;
+    const val=o.id==="cauxe"?v.cx:o.id==="antho"?v.at:o.id==="nks"?v.nks:(v.tbcc==null?(auOnly?v.cc:null):(v.tbcc||0)+(v.cc||0));
+    if(val!=null&&val<=0&&!pump) return;
+    L_.outs.addLayer(L.polyline(o.c,{pane:"div",color:pump?"#B25A12":"#0E2A3B",weight:6,opacity:.92,interactive:false,lineCap:"round"}));
+    L_.outs.addLayer(L.polyline(o.c,{pane:"div",color:"#fff",weight:2.4,className:"flow out",interactive:false}));
+    if(d.vol&&val!=null) L_.outs.addLayer(L.tooltip({permanent:true,direction:o.id==="caucat"?"top":"bottom",offset:o.id==="caucat"?[0,-14]:[0,4],className:"qlab"+(pump?"":" t"),pane:"div"}).setLatLng(o.c[o.c.length-1]).setContent(nf(val,1)+" tr. m³"));
+  });
+  const ci=ccInfo(kb);
+  if(ci.on){const t=[]; if(ci.bom) t.push("bơm "+(ci.m.CCb_Qmax?nf(ci.m.CCb_Qmax)+" m³/s":"")); if(ci.au) t.push((kb===55?"cống tự chảy ":"âu tự chảy ")+(ci.m.gioCC?nf(ci.m.gioCC)+" giờ":""));
+    L_.outs.addLayer(L.tooltip({permanent:true,direction:"top",offset:[0,-8],className:"qlab c",pane:"div"}).setLatLng(B.cc[Math.floor(B.cc.length*.3)]).setContent("Về Cầu Cất: "+t.join(" · ").trim()));}
+  if(divOn(kb)&&d.Q){
+    const a=stm.lucdien.s.p,b=stm.tranh.s.p;
+    L_.outs.addLayer(L.tooltip({permanent:true,direction:"top",offset:[0,-14],className:"qlab",pane:"div"}).setLatLng(a).setContent(nf(d.Q["Lực Điền"])+" m³/s"));
+    L_.outs.addLayer(L.tooltip({permanent:true,direction:"top",offset:[0,-14],className:"qlab",pane:"div"}).setLatLng(b).setContent(nf((d.Q["Tranh (cũ)"]||0)+(d.Q["Tranh (mới)"]||0))+" m³/s"));
+  }
+}
+function update(){
+  const kb=kbOf(), bk=baseOf(kb), d=S[kb]||{};
+  document.querySelectorAll("#sth button").forEach((b,i)=>b.setAttribute("aria-pressed",!state.ex&&i+1===state.th));
+  document.querySelectorAll("#spa button").forEach((b,i)=>b.setAttribute("aria-pressed",!state.ex&&i+1===state.pa));
+  document.querySelectorAll("#sx button").forEach(b=>b.setAttribute("aria-pressed",state.ex==b.dataset.k));
+  $("#dth").innerHTML=state.ex?`<b>${EX[kb][0]}</b>: ${exTh(kb)}`:`<b>TH${state.th}</b>: ${TH[state.th]}`;
+  $("#dpa").innerHTML=state.ex?`<b>${EX[kb][0]}</b>: ${esc(EX[kb][1])}`:`<b>PA${state.pa}</b>: ${PA[state.pa][1]}`;
+  $("#pk").textContent="KB"+kb; $("#pd").textContent=state.ex?EX[kb][1]:`PA${state.pa}: ${PA[state.pa][0]} · TH${state.th}`;
+  if(kb===bk){state.cmp=false}
+  const show=state.cmp?bk:kb; if(hasR(show)) flood.setUrl(img(show));
+  const bc=$("#bcmp"); bc.setAttribute("aria-pressed",state.cmp); bc.disabled=kb===bk; bc.style.opacity=kb===bk?.45:1; bc.textContent=state.cmp?`Đang xem mốc KB${bk} · bấm để về KB${kb}`:`Xem mốc so sánh KB${bk}`;
+  const stp=$("#stamp"); stp.classList.toggle("base",state.cmp);
+  stp.firstElementChild.textContent=`Ngập lớn nhất · KB${show}${state.cmp?" (mốc so sánh)":""}`;
+  stp.lastElementChild.textContent=hasR(show)?`${kbName(show)} · ${nf((S[show]||{}).a)} ha ngập ≥ 0,2 m`:(show===45?"Kịch bản mùa khô, chỉ tính 1 chiều: không có bản đồ ngập. Xem kết quả ở khung bên phải.":"Chỉ tính 1 chiều, nước giữ trong kênh: không có bản đồ ngập. Xem cao trình bờ và mặt cắt cần mở rộng trên bản đồ.");
+  stp.firstElementChild.textContent=hasR(show)?stp.firstElementChild.textContent:(show===45?"KB45 · cấp nước tưới mùa khô":"KB38 · tiêu triệt để toàn hệ thống");
+  Object.values(stm).forEach(({m,s})=>m.setIcon(L.divIcon({className:"",html:mkHtml(s),iconSize:[0,0]})));
+  outs(kb); buildSol(kb); applyLayers(); map.closePopup(); try{if(location.hash!=="#kb"+kb&&!/^#kb\d+-/.test(location.hash)) history.replaceState(null,"","#kb"+kb)}catch(e){}
+  $("#p-kq").innerHTML=kqHtml(kb,bk); $("#p-ct").innerHTML=ctHtml(kb,bk);
+  $("#p-kq").querySelectorAll("[data-st]").forEach(e=>e.onclick=()=>goSt(e.dataset.st));
+  $("#p-kq").querySelectorAll("[data-sol]").forEach(e=>e.onclick=()=>goSol(e.dataset.sol));
+  $("#p-kq").querySelectorAll("[data-fig]").forEach(e=>e.onclick=()=>showFig(e.dataset.fig,e.dataset.cap));
+  $("#p-kq").querySelectorAll("[data-pa]").forEach(e=>e.onclick=()=>{state.pa=+e.dataset.pa;state.ex=null;update()});
+  $("#p-ct").querySelectorAll("[data-st]").forEach(e=>e.onclick=()=>goSt(e.dataset.st));
+}
+function goSt(id){const o=stm[id]; if(!o)return; if(!vis.st){vis.st=true; chk.st.checked=true; applyLayers()} if(innerWidth<=1080){$("#right").classList.add("hide");$("#br").setAttribute("aria-pressed",false)} map.flyTo(o.s.p,Math.max(map.getZoom(),12.5),{duration:.6}); setTimeout(()=>o.m.openPopup(),650)}
+
+function kqHtml(kb,bk){
+  const d=S[kb]||{}, b=S[bk]||{}, same=kb===bk; let h="";
+  h+=`<div class="ttl">KB${kb} · ${kb<=36?`PA${state.pa}: ${PA[state.pa][0]}`:esc(EX[kb][1])}</div>`;
+  h+=`<p class="sub">${kb<=36?`TH${state.th}: ${TH[state.th]}`:exTh(kb)}${same?"":` · mốc so sánh: <b>KB${bk}</b> (${esc(kbName(bk))})`}</p>`;
+  const k=(v,l,dl,dark)=>`<div class="kpi ${dark?"dark":""}"><div class="v">${v}</div><div class="l">${l}</div>${same?"":dl}</div>`;
+  h+=`<div class="kpis">`;
+  if(d.a!=null){
+  h+=k(nf(d.a)+" ha","Diện ngập ≥ 0,2 m",delta(d.a,b.a,"ha"),true);
+  h+=k(nf(d.pct,1)+" %","Tỷ lệ diện tích vùng tiêu bị ngập",d.pct!=null&&b.pct!=null?`<div class="d ${d.pct<b.pct?"good":d.pct>b.pct?"bad":"nil"}">mốc: ${nf(b.pct,1)} %</div>`:"");
+  const g1=x=>x.cls?x.cls[2]+x.cls[3]+x.cls[4]:null;
+  h+=k(nf(g1(d))+" ha","Ngập sâu ≥ 1 m",delta(g1(d),g1(b),"ha"));
+  }
+  if(d.lu) h+=k(nf(d.lu.xd)+" ha","Đất xây dựng, dân cư bị ngập",delta(d.lu.xd,b.lu&&b.lu.xd,"ha"));
+  if(d.vol) h+=k(nf(d.vol.tot,1),"Tổng lượng tiêu 7 ngày (triệu m³)",delta(d.vol.tot,b.vol&&b.vol.tot,"tr. m³",1,true),d.a==null);
+  if(d.t) h+=k(nf(d.t[2])+" ha","Diện tích ngập quá 3 ngày",delta(d.t[2],b.t&&b.t[2],"ha"));
+  h+=`</div>`;
+  if(isSol(kb)) h+=solHtml(kb);
+  if(kb===45) h+=tuoiHtml();
+  h+=mcHtml(kb);
+  if(kb===55||kb===56) h+=ccHtml(kb);
+  // so sánh PA
+  let rows=[];
+  if(kb<=36){for(let p=1;p<=6;p++){const q=6*(state.th-1)+p; rows.push(["PA"+p,S[q].a,p===state.pa,p])}}
+  else rows=[["KB"+bk,b.a,false],["KB"+kb,d.a,true]];
+  const mx=Math.max(1,...rows.map(r=>r[1]||0));
+  if(d.a!=null) h+=`<div class="blk"><h3>${kb<=36?`Diện ngập theo phương án ở TH${state.th} (ha)`:"Diện ngập so với mốc (ha)"}</h3><div class="bars">`+rows.map(r=>`<div class="bar ${r[2]?"cur":""}">${r[3]?`<button data-pa="${r[3]}" title="Chọn ${r[0]}"><b>${r[0]}</b></button>`:`<b>${r[0]}</b>`}<div class="tr"><div class="fl" style="width:${(r[1]||0)/mx*100}%"></div></div><span>${nf(r[1])}</span></div>`).join("")+`</div>${kb<=36?`<p class="cap">Bấm vào tên phương án để chuyển kịch bản.</p>`:""}</div>`;
+  if(d.cls&&d.a>0){h+=`<div class="blk"><h3>Cơ cấu diện ngập theo độ sâu</h3><div class="stack">`+d.cls.map((v,i)=>`<i style="width:${v/d.a*100}%;background:${CC[i]}" title="${CN[i]}: ${nf(v)} ha"></i>`).join("")+`</div><div class="keys">`+d.cls.map((v,i)=>`<span><i style="background:${CC[i]}"></i>${CN[i]}: ${nf(v)}</span>`).join("")+`</div></div>`;}
+  if(d.vol&&d.vol.tot>0){
+    const vs=[["Cầu Xe",d.vol.cx,"#0E2A3B"],["An Thổ",d.vol.at,"#1F7A8C"],[kb===55?"Cống Cầu Cất":"Âu Cầu Cất",d.vol.cc,"#7FB2D6"],["TB Nam Kẻ Sặt",d.vol.nks,"#B25A12"],["TB Cầu Cất",d.vol.tbcc,"#F2A65A"],["TB Cầu Cất + TB Nam Kẻ Sặt",d.vol.tb2,"#B25A12"],["TB Văn Thai",d.vol.vt,"#C8BAAC"]].filter(x=>x[1]>0);
+    h+=`<div class="blk"><h3>Lượng tiêu ra sông ngoài trong 7 ngày (triệu m³)</h3><div class="stack">`+vs.map(x=>`<i style="width:${x[1]/d.vol.tot*100}%;background:${x[2]}" title="${x[0]}: ${nf(x[1],1)}"></i>`).join("")+`</div><div class="keys">`+vs.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]}: ${nf(x[1],1)}</span>`).join("")+`</div></div>`;}
+  if(d.H){
+    const ks=["HL Báo Đáp","TL Kênh Cầu","TL Lực Điền","TL Tranh","TL Bá Thủy","TL Neo","TL Cầu Cất","TL TB Nam Kẻ Sặt","TL Cầu Xe"].filter(x=>d.H[x]!=null);
+    h+=`<div class="blk"><h3>Mực nước lớn nhất trên kênh trục (m)</h3><table class="t"><tr><th>Vị trí</th><th>KB${kb}</th>${same?"":`<th>KB${bk}</th><th>Chênh (cm)</th>`}</tr>`+ks.map(x=>{const c=d.H[x],bb=b.H&&b.H[x],df=bb!=null?Math.round((c-bb)*100):null;return `<tr><td>${x}</td><td>${nf(c,2)}</td>${same?"":`<td>${nf(bb,2)}</td><td style="color:${df<0?"var(--good)":df>0?"var(--bad)":"inherit"};font-weight:600">${df==null?"–":(df>0?"+":df<0?"−":"")+Math.abs(df)}</td>`}</tr>`}).join("")+`</table><p class="cap">Hệ cao độ thủy lợi Bắc Hưng Hải.</p></div>`;}
+  const ci=ccInfo(kb);
+  if(ci.on){const p=[];
+    if(ci.bom) p.push(`Trạm bơm Cầu Cất hoạt động${ci.m.CCb_Qmax?`: lưu lượng lớn nhất ${nf(ci.m.CCb_Qmax)} m³/s, bình quân ${nf(ci.m.CCb_Qtb,1)} m³/s`:""}${ci.v.tbcc>0?`, bơm ${nf(ci.v.tbcc,1)} triệu m³ trong 7 ngày`:""}.`);
+    if(ci.au) p.push(`${kb===55?"Cống Cầu Cất 40 m":"Âu Cầu Cất"} tự chảy${ci.m.gioCC?` ${nf(ci.m.gioCC)} giờ trong 168 giờ`:""}${ci.m.CC_Qmax>0?`, lưu lượng lớn nhất ${nf(ci.m.CC_Qmax)} m³/s`:""}${ci.v.cc>0?`, tiêu ${nf(ci.v.cc,1)} triệu m³`:""}.`);
+    else if(ci.m.gioCC===0) p.push(kb===56?"Âu Cầu Cất đóng trong kịch bản này.":"Âu Cầu Cất không tự chảy được trong kịch bản này.");
+    h+=`<div class="card lnk" data-st="caucat" title="Xem trên bản đồ"><h4>Nước từ kênh Kim Sơn về Cầu Cất</h4><p>${p.join(" ")} Đoạn kênh Kim Sơn từ Bá Thủy đến Cầu Cất chuyển nước ra sông Thái Bình (đường xanh đậm trên bản đồ).</p></div>`;}
+  if(divOn(kb)) h+=`<div class="card o"><h4>Mở cống Lực Điền, Tranh</h4><p>Nước từ kênh Kim Sơn chuyển xuống Điện Biên, Tây Kẻ Sặt (đường cam trên bản đồ). Mực nước Kim Sơn tại cống hạ 21 – 45 cm và ngập trong KCN giảm 25 – 95 %, nhưng khi triều cao tổng diện ngập toàn vùng tăng so với PA4.</p></div>`;
+  if(kb===39) h+=`<div class="note">KB39 mới có thống kê diện ngập và mực nước; lượng tiêu, loại đất và thời gian ngập chưa được tổng hợp cho kịch bản này.</div>`;
+  return h;
+}
+const TC=t=>t===0?"#1F7A8C":t<1?"#F2A65A":t<1.5?"#E0701A":"#B3261E";
+function buildSol(kb){
+  L_.sol.clearLayers(); solRef={}; if(!isSol(kb)) return; const D=B.sol[kb];
+  const add=(key,l,html)=>{l.bindPopup(html,{maxWidth:330}); L_.sol.addLayer(l); solRef[key]=l};
+  const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+  if(kb===38){
+    D.wide.forEach((w,i)=>add("w"+i,L.polyline(w.c,{pane:"solw",color:w.mo>0?"#7850A0":"#2E8B57",weight:15,opacity:.38,lineCap:"butt"}),
+      `<div class="pp"><div class="tg">KB38 · mở rộng mặt cắt</div><h3>${esc(w.n)}</h3><table class="t">${row("Khả năng chuyển nước hiện trạng so với yêu cầu",w.ht+" %")}${row("Với mặt cắt nạo vét PA4",w.pa4+" %")}${row("Cần mở đáy thêm so với PA4",w.mo>0?w.mo+" m":"không cần")}</table><p>${w.mo>0?"Mặt cắt PA4 chưa đủ cho tiêu triệt để; cần mở rộng thêm đáy kênh.":"Mặt cắt nạo vét PA4 đã đủ năng lực cho tiêu triệt để."}</p><p style="color:var(--mute);font-size:11.5px">Ước tính sơ bộ tại mực nước khống chế = bờ trung vị − 0,3 m.</p></div>`));
+    D.crest.forEach((c,i)=>add("c"+i,L.polyline(c.c,{pane:"sol",color:TC(c.tv),weight:7,opacity:.95,lineCap:"butt"}),
+      `<div class="pp"><div class="tg">KB38 · cao trình bờ</div><h3>${esc(c.n)}</h3><table class="t">${row("Bờ hiện có (m)",c.bo)}${row("H max KB37 (m)",c.h37)}${row("H max KB38 (m)",c.h38)}${row("Đỉnh bờ cần đạt (m)",c.dinh)}${row("Cần tôn thêm (m)",c.ton)}</table><p>Đỉnh bờ cần đạt = H max KB38 + 0,5 m nếu không mở rộng kênh. Đây là cận trên để tham chiếu, không phải cao trình đầu tư.</p></div>`));
+  } else {
+    D.crest.forEach((c,i)=>add("c"+i,L.polyline(c.c,{pane:"sol",color:c.ut?"#E0701A":"#1F7A8C",weight:7,opacity:.95,lineCap:"butt"}),
+      `<div class="pp"><div class="tg">KB39 · đỉnh bờ kênh Kim Sơn</div><h3>${esc(c.n)}</h3><table class="t">${row("H max KB39 (m)",c.h)}${row("H max mưa 2 % (m)",c.h2)}${row("Đỉnh bờ kiến nghị (m)",c.dinh)}</table><p>${c.ut?"Đoạn ưu tiên tôn bờ: bờ hiện có thấp hơn mực nước lớn nhất.":"Đỉnh bờ kiến nghị = H max thiết kế + 0,5 m, kiểm tra H max mưa 2 % + 0,2 m."}</p></div>`));
+    const ws={bobao:["#0E2A3B","9 6",5],tonbo:["#B3261E",null,11],caitao:["#7850A0",null,6]};
+    D.works.forEach(w=>add(w.t,L.polyline(w.c,{pane:"sol",color:ws[w.t][0],dashArray:ws[w.t][1],weight:ws[w.t][2],opacity:w.t==="tonbo"?.55:.95,lineCap:"butt"}),`<div class="pp"><div class="tg">KB39 · giải pháp cho KCN</div><h3>${esc(w.n)}</h3><p>${w.d}</p></div>`));
+    D.ho.forEach((o,i)=>add("ho"+i,L.marker(o.p,{icon:L.divIcon({className:"",html:`<div class="mk ho"><i></i><span>${esc(o.n.replace("Hồ điều hòa ","Hồ ĐH "))}</span></div>`,iconSize:[0,0]})}),`<div class="pp"><div class="tg">KB39 · hồ điều hòa trong KCN</div><h3>${esc(o.n)}</h3><p>${o.d}</p><p style="color:var(--mute);font-size:11.5px">Vị trí hồ đặt tượng trưng trong ranh giới KCN.</p></div>`));
+  }
+}
+function goSol(key){const l=solRef[key]; if(!l)return; if(!vis.sol){vis.sol=true; chk.sol.checked=true; applyLayers()} if(innerWidth<=1080){$("#right").classList.add("hide");$("#br").setAttribute("aria-pressed",false)}
+  if(l.getBounds) map.flyToBounds(l.getBounds().pad(.35),{duration:.6,maxZoom:13}); else map.flyTo(l.getLatLng(),13,{duration:.6}); setTimeout(()=>l.openPopup(),700)}
+function showFig(src,cap){const o=document.createElement("div"); o.className="lb"; o.innerHTML=`<figure><img src="${src}" alt="${esc(cap)}"><figcaption>${esc(cap)} · bấm để đóng</figcaption></figure>`; o.onclick=()=>o.remove(); document.body.append(o)}
+function solHtml(kb){
+  const D=B.sol[kb]; let h="";
+  const fig=(src,cap)=>`<button class="fig" data-fig="${src}" data-cap="${cap}"><img src="${src}" alt="${cap}" loading="lazy"><span>${cap}</span></button>`;
+  if(kb===38){
+    h+=`<div class="card o"><h4>Giữ toàn bộ nước tiêu trong kênh</h4><p>Mực nước lớn nhất cao hơn KB37 từ 0,5 đến 1,9 m: đầu kênh Kim Sơn 4,51 m (KB37: 3,87), đầu Cửu An 4,88 m (3,27), đầu Đình Đào 3,72 m (2,75). Lượng tiêu ra sông 7 ngày tăng từ 172 (hiện trạng) lên 316 triệu m³.</p></div>`;
+    h+=`<div class="blk"><h3>Cao trình bờ kênh trục cần đạt nếu không mở rộng kênh</h3><div class="keys" style="margin:0 0 6px"><span><i style="background:#1F7A8C"></i>đủ</span><span><i style="background:#F2A65A"></i>tôn &lt; 1 m</span><span><i style="background:#E0701A"></i>1 – 1,5 m</span><span><i style="background:#B3261E"></i>&gt; 1,5 m</span></div><table class="t"><tr><th>Kênh, đoạn</th><th>Bờ hiện có</th><th>H KB38</th><th>Đỉnh bờ</th><th>Cần tôn</th></tr>`+D.crest.map((c,i)=>`<tr class="clk" data-sol="c${i}"><td><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${TC(c.tv)};margin-right:5px"></i>${esc(c.n)}</td><td>${c.bo}</td><td>${c.h38}</td><td>${c.dinh}</td><td>${c.ton}</td></tr>`).join("")+`</table><p class="cap">Đỉnh bờ cần đạt = H max KB38 + 0,5 m (tiêu chí sơ bộ); bờ hiện có lấy trị trung vị của đoạn. Dùng làm cận trên khi thiết kế, không phải cao trình đầu tư của dự án.</p></div>`;
+    h+=`<div class="blk"><h3>Mở rộng mặt cắt kênh trục</h3><div class="keys" style="margin:0 0 6px"><span><i style="background:#2E8B57;opacity:.6"></i>mặt cắt PA4 đã đủ</span><span><i style="background:#7850A0;opacity:.6"></i>cần mở đáy thêm</span></div><table class="t"><tr><th>Kênh, đoạn</th><th>Hiện trạng</th><th>PA4</th><th>Mở đáy thêm</th></tr>`+D.wide.map((w,i)=>`<tr class="clk" data-sol="w${i}"><td>${esc(w.n)}</td><td>${w.ht} %</td><td>${w.pa4} %</td><td>${w.mo>0?w.mo+" m":"–"}</td></tr>`).join("")+`</table><p class="cap">Khả năng chuyển nước so với yêu cầu tiêu triệt để (%). Quy mô: mặt cắt nạo vét PA4 cho Cửu An, Đình Đào; Kim Sơn mở đáy thêm 6 – 25 m, Tràng Kỷ 18 m.</p></div>`;
+    h+=`<div class="blk"><h3>Trắc dọc và mặt cắt đại diện</h3><div class="figs">${fig("img/f8_tracdoc_kb38.png","Trắc dọc mực nước KB38 trên kênh trục")}${fig("img/f9_mc_kb38.png","Mặt cắt đại diện mở rộng theo KB38")}</div></div>`;
+    h+=`<div class="card n"><h4>Kết luận</h4><p>Cống mở rộng chỉ phát huy khi kênh trục được nạo vét, mở rộng đồng bộ: An Thổ, Neo, Bá Thủy chuyển được 558, 315 và 357 m³/s so với 285, 140 và 268 m³/s ở hiện trạng.</p></div>`;
+  } else {
+    h+=`<div class="blk"><h3>Nhóm giải pháp tại nguồn cho các KCN</h3>`+
+      [["ho0","Hồ điều hòa KCN Phố Nối A","0,46 triệu m³, xả ≤ 45 m³/s"],["ho1","Hồ điều hòa KCN Yên Mỹ II","0,14 triệu m³, xả ≤ 15 m³/s"],["bobao","Bờ bao Cầu Treo – Bần Vũ Xá","Khép kín K0 – K5+600, đỉnh +4,30 m"],["tonbo","Tôn bờ trái kênh Kim Sơn","K21+500 – K24+400 lên +4,25 m"],["caitao","Cải tạo kênh Bần Vũ Xá","K4 – K14: đáy −1,72 m, bờ ≥ +3,9 m"]]
+      .map(r=>`<div class="card lnk" data-sol="${r[0]}" title="Xem trên bản đồ"><h4>${r[1]}</h4><p>${r[2]}</p></div>`).join("")+`</div>`;
+    h+=`<div class="card o"><h4>Hiệu quả theo báo cáo chuyên đề</h4><p>Diện ngập trong các KCN giảm từ 377 xuống 52 ha (−86 %); đất dân cư, đô thị giảm 1.415 ha; đất nông nghiệp giảm 4.057 ha. Kênh Bần Vũ Xá chuyển gấp đôi lưu lượng (60 → 121 m³/s); mực nước kênh trục thay đổi không quá 8 cm.</p></div>`;
+    h+=`<div class="blk"><h3>Cao trình đỉnh bờ kênh Kim Sơn kiến nghị</h3><div class="keys" style="margin:0 0 6px"><span><i style="background:#E0701A"></i>đoạn ưu tiên tôn bờ</span><span><i style="background:#1F7A8C"></i>đoạn khác</span></div><table class="t"><tr><th>Đoạn</th><th>H KB39</th><th>H mưa 2 %</th><th>Đỉnh bờ</th></tr>`+D.crest.map((c,i)=>`<tr class="clk" data-sol="c${i}"><td>${esc(c.n.replace("Kim Sơn: ",""))}</td><td>${c.h}</td><td>${c.h2}</td><td>${c.dinh}</td></tr>`).join("")+`</table><p class="cap">K20+173 – K33+449 (KCN Yên Mỹ II): bờ thấp nhất +3,33 m, thấp hơn H max 3,73 m. K33+449 – K42+300 (Minh Đức, Phúc Điền): bờ phải thấp nhất +2,73 m.</p></div>`;
+    h+=`<div class="blk"><h3>Trắc dọc và mặt cắt đại diện mở rộng</h3><div class="figs">${fig("img/f4_tracdoc.png","Trắc dọc kênh Kim Sơn và đỉnh bờ kiến nghị")}${fig("img/f5_mc_kimson.png","Mặt cắt đại diện kênh Kim Sơn")}${fig("img/f7_mc_dinhdao.png","Mặt cắt đại diện kênh Đình Đào")}</div><p class="cap">Kim Sơn: diện tích ướt tăng 26 – 38 %, đỉnh bờ +3,90 ÷ +4,55 m. Đình Đào: diện tích ướt tăng 54 – 83 %, đỉnh bờ +2,90 ÷ +3,45 m.</p></div>`;
+  }
+  return h+`<p class="cap" style="font-size:11.5px;color:var(--mute);margin:-6px 0 14px">Vị trí các đoạn trên bản đồ được cắt theo lý trình dọc tuyến kênh, sai lệch có thể vài trăm mét.</p>`;
+}
+function stVals(id,d){
+  const c=ST[id], o={}; if(!d) return o;
+  if(c.H&&d.H) o.H=d.H[c.H];
+  if(c.Q&&d.Q){o.Q=d.Q[c.Q]; if(c.Q2&&d.Q[c.Q2]!=null) o.Q=(o.Q||0)+d.Q[c.Q2];}
+  if(c.V&&d.V&&!c.osc) o.V=d.V[c.V];
+  if(c.dv&&d.dm) o.V=d.dm[c.dv];
+  if(c.pump&&d.dm){o.Q=d.dm[c.pump+"_Qmax"]; o.Qtb=d.dm[c.pump+"_Qtb"];}
+  if(c.gio&&d.dm) o.gio=d.dm[c.gio];
+  if(c.vol&&d.vol){o.vol=d.vol[c.vol]; if(c.vol2) o.vol2=d.vol[c.vol2];}
+  if(d.dH&&c.V&&!c.osc) o.dH=d.dH[c.V];
+  return o;
+}
+function ctHtml(kb,bk){
+  const d=S[kb], b=S[bk]; let h=`<div class="ttl">Công trình trong KB${kb}</div><p class="sub">Trị số lớn nhất trong 7 ngày tính toán. Bấm vào một dòng để xem trên bản đồ.</p>`;
+  h+=`<table class="t"><tr><th>Công trình</th><th>H TL (m)</th><th>Q max (m³/s)</th><th>V max (m/s)</th></tr>`;
+  B.st.forEach(s=>{if(s.id==="xuanquan")return; const v=stVals(s.id,d); h+=`<tr class="clk" data-st="${s.id}"><td>${esc(s.n.replace("Trạm bơm","TB").replace("Âu và trạm bơm","Âu, TB"))}</td><td>${nf(v.H,2)}</td><td>${nf(v.Q)}</td><td>${nf(v.V,2)}</td></tr>`});
+  h+=`</table><p class="cap" style="font-size:11.5px;color:var(--mute);margin:6px 0 14px">Tranh: tổng cống cũ và cống mới. Bá Thủy: lưu lượng trung vị trượt do dao động số tại cống.</p>`;
+  h+=`<div class="blk"><h3>Thông số đề xuất thiết kế theo KB37 (PA3 + mở rộng ba cống, TH2)</h3><table class="t"><tr><th>Công trình</th><th>Quy mô</th><th>Q TK (m³/s)</th></tr>`+
+   [["Cống An Thổ","3 × 20 m + âu 10 m","336","antho"],["Cống Kênh Cầu","4 × 7 m + thông thuyền","102","kenhcau"],["Cống Neo","2 × 25 m + âu 10 m","147","neo"],["Cống Bá Thủy","2 × 25 m + âu 10 m","297","bathuy"],["Cống Lực Điền","1 × 10 m","66","lucdien"],["Cống Tranh","3 × 3,5 m + thông thuyền","35 + 79","tranh"],["Cống Bằng Ngang","1 × 10 m","46","bangngang"],["Cống Lạc Cầu","3 × 3,5 m","44","laccau"],["TB Nam Kẻ Sặt","90 m³/s","90","nks"],["TB Cầu Cất","60 m³/s (xét 75 – 90)","60","caucat"]]
+   .map(r=>`<tr class="clk" data-st="${r[3]}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")+`</table><p class="cap">Bá Thủy theo KB37; Lực Điền, Tranh là lưu lượng khi mở cống (KB11). Công trình đầu mối nên kiểm tra thêm theo điều kiện nạo vét toàn hệ thống (KB10).</p></div>`;
+  return h;
+}
+function popSt(s){
+  const kb=kbOf(), bk=baseOf(kb), c=ST[s.id], v=stVals(s.id,S[kb]), w=stVals(s.id,S[bk]), same=kb===bk;
+  let h=`<div class="pp"><div class="tg">${c.tg}</div><h3>${esc(s.n)}</h3>`;
+  const rows=[];
+  const r=(l,a,b_,d)=>{if(a!=null) rows.push(`<tr><td>${l}</td><td>${nf(a,d)}</td>${same?"":`<td>${nf(b_,d)}</td>`}</tr>`)};
+  r(c.hl||"Mực nước thượng lưu lớn nhất (m)",v.H,w.H,2);
+  r(c.pump?"Lưu lượng bơm lớn nhất (m³/s)":"Lưu lượng lớn nhất (m³/s)",v.Q,w.Q,0);
+  r("Lưu lượng bơm bình quân (m³/s)",v.Qtb,w.Qtb,1); r("Vận tốc lớn nhất (m/s)",v.V,w.V,2);
+  r("Chênh mực nước TL – HL (m)",v.dH,w.dH,2); r("Số giờ tiêu tự chảy trong 168 giờ",v.gio,w.gio,0);
+  r(c.pump?"Lượng bơm 7 ngày (triệu m³)":"Lượng tiêu 7 ngày (triệu m³)",v.vol,w.vol,1); r("Lượng tiêu qua âu (triệu m³)",v.vol2,w.vol2,1);
+  if(rows.length) h+=`<table class="t"><tr><th>Trị số mô hình</th><th>KB${kb}</th>${same?"":`<th>KB${bk}</th>`}</tr>${rows.join("")}</table>`;
+  if(c.ht) h+=`<p>${c.ht}.</p>`;
+  if(c.qm) h+=`<div class="hl"><b>Quy mô đề xuất:</b> ${c.qm}</div>`;
+  h+=`<p>${c.kl}</p>`; if(s.approx) h+=`<p style="color:var(--mute);font-size:11.5px">Vị trí trên bản đồ là gần đúng.</p>`;
+  if(PH[s.id]) h+=phHtml(PH[s.id]);
+  return h+`</div>`;
+}
+const kch=c=>Math.floor(c/1000)+"+"+String(Math.round(c%1000)).padStart(3,"0");
+function mcTab(m){const a=m.A,z=m.z, h3=a[1]!=null;
+  return `<table class="t"><tr><th></th><th>Hiện trạng</th>${h3?"<th>35 km</th>":""}<th>PA4</th></tr><tr><td>Cao độ đáy (m)</td><td>${nf(z[0],2)}</td>${h3?`<td>${nf(z[1],2)}</td>`:""}<td>${nf(z[2],2)}</td></tr><tr><td>Diện tích ướt dưới +2,0 m (m²)</td><td>${nf(a[0])}</td>${h3?`<td>${nf(a[1])}</td>`:""}<td>${nf(a[2])}</td></tr><tr><td>Bề rộng đáy (m)</td><td>${nf(m.b[0])}</td>${h3?"<td></td>":""}<td>${nf(m.b[1])}</td></tr></table>`;}
+function popMc(m){const cap=`${m.n} · K${kch(m.ch)}: hiện trạng, nạo vét 35 km và PA4`;
+  return `<div class="pp"><div class="tg">Mặt cắt điển hình${m.in35?" · trong phạm vi 35 km":" · ngoài phạm vi 35 km"}</div><h3>${esc(m.n)} · K${kch(m.ch)}</h3>${mcTab(m)}<div class="figs" style="grid-template-columns:1fr;margin-top:8px"><button class="fig" data-fig="${m.f}" data-cap="${cap}"><img src="${m.f}" alt="${cap}" loading="lazy" style="height:auto;object-fit:contain"></button></div><p style="color:var(--mute);font-size:11.5px">Mặt cắt lấy từ tệp xns11 của KB7, KB9, KB10; lý trình theo mô hình.${m.A[1]==null?"":m.A[1]===m.A[0]?" Ngoài phạm vi 35 km nên phương án 35 km giữ mặt cắt hiện trạng.":""}</p></div>`;}
+function mcHtml(kb){
+  const pa=kb<=36?(kb-1)%6+1:([37,38,39,55,56,42,43].includes(kb)?3:0); if(pa<2) return "";
+  const full=pa===4||pa===5, ls=T.mc.filter(m=>full||m.in35);
+  let h=`<div class="blk"><h3>${full?"Mặt cắt kênh điển hình khi nạo vét toàn hệ thống (PA4)":"Mặt cắt kênh điển hình trong phạm vi nạo vét 35 km"}</h3>`;
+  if(full) h+=`<table class="t"><tr><th>Kênh</th><th>Mặt cắt mở rộng</th><th>Diện tích ướt</th><th>Đáy (m)</th></tr>`+T.pa4.map(p=>`<tr><td>${esc(p.n.replace("Kênh ",""))}</td><td>${p.nmo} / ${p.nt}</td><td>+${nf((p.r-1)*100)} %</td><td>${nf(p.zht,2)} → ${nf(p.zpa,2)}</td></tr>`).join("")+`</table><p class="cap">Diện tích ướt dưới +2,0 m và cao độ đáy: trung vị của các mặt cắt được mở rộng, so với hiện trạng.</p>`;
+  else h+=`<p class="cap" style="margin:0 0 6px">35,1 km theo đề xuất ban đầu: Cửu An 18,9 km; Điện Biên 11,0 km; Đình Đào 3,2 km; Kim Sơn 2,0 km.</p>`;
+  h+=`<div class="figs" style="margin-top:8px">`+ls.map(m=>{const cap=`${m.n} · K${kch(m.ch)}${m.in35?" (trong 35 km)":""}`; return `<button class="fig" data-fig="${m.f}" data-cap="${cap}"><img src="${m.f}" alt="${cap}" loading="lazy"><span>${cap}</span></button>`}).join("")+`</div><p class="cap">Bật lớp “Nạo vét kênh” để xem vị trí các đoạn và mặt cắt trên bản đồ.</p></div>`;
+  return h;}
+const TVC=z=>z.hinh.startsWith("Động")?"#B25A12":z.tc==="Đô thị"?"#7850A0":"#2E8B57";
+const DLC=p=>p==null?"#9AA5AB":p<50?"#B25A12":p<70?"#F2A65A":p<90?"#A9D3D9":"#1F7A8C";
+function dlNote(g){return g.n?`<div class="hl"><b>Trạm bơm ra sông ngoài:</b> ${esc(g.tram)} · ${nf(g.Qb,1)} m³/s so với Q tiêu thiết kế ${nf(g.Qtk,1)} m³/s, đáp ứng <b>${g.pc} %</b> (năm 2050: ${g.pc50} %)${g.gom?`. Đã gộp lưu lượng tiêu của ${esc(g.gom)}`:""}.</div>`:`<div class="hl">Chưa có trạm bơm ra sông ngoài trong Bảng 36.</div>`}
+function popTv(z){const g=z.g&&T.nhom[z.g];
+  let h=`<div class="pp"><div class="tg">Tiểu vùng tiêu · ${esc(z.hinh)}${z.tc==="Đô thị"?" · đô thị, công nghiệp":""}</div><h3>${esc(z.n)}</h3><table class="t">`+
+   [["Diện tích (ha)",nf(z.F,1)],["Hướng tiêu",esc(z.ht)],["Hình thức tiêu",z.hinh==="Tự chảy"?"Tự chảy, bơm vào kênh trục":"Động lực ra sông ngoài"],["Đất xây dựng · ruộng lúa (%)",nf(z.xd,1)+" · "+nf(z.lua,1)],["Hệ số tiêu P = 10 % (l/s.ha)",nf(z.q,2)],["Q max P = 10 % (m³/s)",nf(z.Q,1)],["Q max năm 2050 (m³/s)",nf(z.Q50,1)]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+`</table>`;
+  if(g) h+=dlNote(g);
+  return h+`<p style="color:var(--mute);font-size:11.5px">Nguồn: Bảng 22, Bảng 36 và Phụ lục 6.1, báo cáo thủy lực 20/12/2026.</p></div>`;}
+function popBom(b){const z=b.g&&T.tv.find(x=>x.n===b.g), g=z&&T.nhom[z.g];
+  let h=`<div class="pp"><div class="tg">Trạm bơm tiêu ra sông ${esc(b.song)} · Bảng 36</div><h3>TB ${esc(b.n)}</h3><table class="t"><tr><td>Công suất (m³/s)</td><td>${nf(b.q,1)}</td></tr><tr><td>Diện tích phụ trách (ha)</td><td>${esc(b.dt)}</td></tr><tr><td>Tiểu vùng tiêu</td><td>${g?esc(g.ten):"ngoài 23 tiểu vùng động lực"}</td></tr></table>`;
+  if(g) h+=dlNote(g); if(PH["bom:"+b.n]) h+=phHtml(PH["bom:"+b.n]); return h+`</div>`;}
+function ccHtml(kb){
+  const r=(a,b,c,d)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td><td style="font-weight:600;color:var(--good)">${d}</td></tr>`;
+  return `<div class="card o"><h4>Chuyển âu Cầu Cất thành cống tiêu</h4><p>KB56 (nền): âu đóng, chỉ bơm 60 m³/s. KB55: cống 40 m, ngưỡng −2,5 m, mở rộng lòng dẫn hai phía cống, giữ trạm bơm. Cống mở khi mực nước sông Thái Bình thấp hơn trong đồng nên mực nước thượng lưu bám theo chân triều.</p></div>
+  <div class="blk"><h3>So sánh KB56 và KB55 (mưa P = 10 %, triều thực tế)</h3><table class="t"><tr><th>Chỉ tiêu</th><th>KB56</th><th>KB55</th><th>Chênh</th></tr>`+
+  r("Tự chảy qua cống Cầu Cất (triệu m³)","0,0","42,5","+42,5")+r("Số giờ tự chảy / 168 giờ","0","104","+104")+r("Lượng bơm TB Cầu Cất (triệu m³)","17,3","5,5","−68,2 %")+r("Số giờ bơm / 168 giờ","87","34","−53")+r("Qua cống An Thổ (triệu m³)","121,1","110,0","−11,1")+r("Qua cống Cầu Xe (triệu m³)","112,4","105,8","−6,6")+r("Tổng tiêu ra sông ngoài (triệu m³)","272,9","285,5","+4,6 %")+r("H max thượng lưu Cầu Cất (m)","2,73","1,97","−0,76")+r("H max thượng lưu Bá Thủy (m)","2,68","2,31","−0,37")+r("H max Kim Sơn K42+750 (m)","2,81","2,69","−0,12")+r("Diện ngập ≥ 0,2 m (ha)","17.247","14.375","−16,7 %")+r("Diện ngập ≥ 1,0 m (ha)","1.334","1.033","−22,5 %")+
+  `</table><p class="cap">Nguồn: Bảng 102, báo cáo thủy lực 20/12/2026.</p></div>
+  <div class="blk"><h3>Diễn biến mực nước và lưu lượng</h3><div class="figs"><button class="fig" data-fig="img/f10_kb55_56.png" data-cap="Mực nước thượng lưu Cầu Cất và lưu lượng qua cống, trạm bơm ở KB55, KB56"><img src="img/f10_kb55_56.png" alt="KB55, KB56" loading="lazy"><span>Mực nước thượng lưu Cầu Cất, lưu lượng qua cống và trạm bơm</span></button></div></div>
+  <div class="card n"><h4>Kiến nghị</h4><p>Xây cống Cầu Cất để tiêu tự chảy khi mực nước sông Thái Bình thấp; giữ trạm bơm 60 m³/s cho thời gian triều cao và khi sông ngoài có lũ (TH1 – TH3 không tự chảy được).</p></div>`;
+}
+function tuoiHtml(){
+  const t=(hd,rows)=>`<table class="t"><tr>${hd.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+  return `<div class="kpis"><div class="kpi dark"><div class="v">92,4 m³/s</div><div class="l">Nhu cầu nước tưới lớn nhất (tháng II, vụ Đông Xuân)</div></div><div class="kpi"><div class="v">116.655 ha</div><div class="l">Diện tích cần tưới năm 2021</div></div><div class="kpi"><div class="v">70 – 77 %</div><div class="l">Khả năng đáp ứng nhu cầu các ngành vụ Đông Xuân</div></div><div class="kpi"><div class="v">2,3 giờ/ngày</div><div class="l">Triều cao hơn +0,9 m tại An Thổ, tháng 3/2024</div></div></div>
+  <div class="blk"><h3>Nhu cầu nước tưới vụ Đông Xuân (m³/s)</h3>${t(["","Tháng I","II","III","IV","V"],[["Toàn hệ thống","68,0","92,4","35,6","61,0","33,3"],["Có xét BĐKH (RCP4.5)","71,0","96,4","36,9","63,3","34,5"]])}<p class="cap">CROPWAT 8.0, mức bảo đảm tưới P = 85 %; 10 tiểu vùng tưới.</p></div>
+  <div class="blk"><h3>Mực nước tại công trình điều tiết – KB45 (m)</h3>${t(["Công trình","KB45","Quy trình vận hành"],[["Cống Kênh Cầu","1,6 – 2,2","+1,35 ÷ +2,20"],["Cống Bá Thủy","1,5 – 1,7","+1,10 ÷ +1,70"],["Cống Neo","1,2 – 1,6","+1,00 ÷ +1,60"],["Cống Cầu Xe, An Thổ","0,9 – 1,2","+0,80 ÷ +1,20"],["Âu Cầu Cất","1,5 – 1,7","lấy nước ngược"]])}<p class="cap">Mùa khô tháng 3/2024, vận hành tưới luân phiên theo Bảng 10 Quy trình vận hành: mực nước đều nằm trong khoảng khống chế.</p></div>
+  <div class="blk"><h3>Lấy nước ngược qua cống An Thổ (KB51 – KB54)</h3>${t(["KB","Cống An Thổ","Điều tiết","Q vào max (m³/s)","W vào (triệu m³)"],[["KB51","Mới 3 × 20 m","Giữ +1,2 m","7,1","0,06"],["KB52","Hiện trạng 56 m","Giữ +1,2 m","7,1","0,06"],["KB53","Mới 3 × 20 m","Chỉ mở sông → đồng","98,3","0,46"],["KB54","Hiện trạng 56 m","Chỉ mở sông → đồng","98,3","0,46"]])}<p class="cap">Hai cặp kịch bản trùng nhau: lượng lấy ngược do thời gian và độ cao triều vượt mực nước trong đồng quyết định, chưa đến giới hạn khẩu độ cống.</p></div>
+  <div class="card n"><h4>Kết luận</h4><p>Công trình mới không làm giảm khả năng giữ nước, cấp nước tưới và giao thông thủy trong mùa khô. Cống An Thổ mới tăng năng lực thông nước 7 – 25 %, chỉ phát huy khi mực nước trong đồng hạ thấp hơn đỉnh triều và độ mặn cho phép.</p></div>`;
+}
+function popCanal(c){
+  const kb=kbOf(), bk=baseOf(kb), d=S[kb]||{}, b=S[bk]||{}, info=CAN[c.n], same=kb===bk;
+  let h=`<div class="pp"><div class="tg">${c.k===1?"Kênh trục chính":c.k===2?"Kênh chính":"Kênh nhánh trong mô hình"}</div><h3>${esc(c.n)}</h3>`;
+  h+=`<p>${c.qt?`Chiều dài theo Quy trình vận hành: <b>${Number(c.qt).toLocaleString("vi-VN")} km</b>.`:`Chiều dài đoạn trên bản đồ: <b>${nf(c.L,1)} km</b>.`}</p>`;
+  if(info){h+=`<p>${info[0]}</p>`; const ks=info[1].filter(x=>d.H&&d.H[x]!=null);
+    if(ks.length) h+=`<table class="t"><tr><th>H max (m)</th><th>KB${kb}</th>${same?"":`<th>KB${bk}</th>`}</tr>`+ks.map(x=>`<tr><td>${x}</td><td>${nf(d.H[x],2)}</td>${same?"":`<td>${nf(b.H&&b.H[x],2)}</td>`}</tr>`).join("")+`</table>`;}
+  return h+`</div>`;
+}
+function popKcn(k){
+  const kb=kbOf(), bk=baseOf(kb), NA=q=>q===55||q===56||q===45, a=NA(kb)?null:k.ng[kb]||0, b=NA(bk)?null:k.ng[bk]||0;
+  let h=`<div class="pp"><div class="tg">${k.loai==="KCN"?"Khu công nghiệp":k.loai==="KĐT"?"Khu đô thị":esc(k.loai)} · ${esc(k.tt)}</div><h3>${esc(k.n)}</h3>`;
+  h+=`<table class="t"><tr><th></th><th>KB${kb}</th>${kb===bk?"":`<th>KB${bk}</th>`}</tr><tr><td>Diện ngập ≥ 0,2 m trong ranh giới (ha)</td><td>${nf(a,1)}</td>${kb===bk?"":`<td>${nf(b,1)}</td>`}</tr></table>`;
+  h+=`<p>Diện tích quy hoạch: <b>${nf(k.dt,k.dt%1?1:0)} ha</b>.</p><p style="color:var(--mute);font-size:11.5px">Diện ngập tính từ bản đồ ngập ô lưới 20 m chồng lên ranh giới khu; khác cách thống kê của báo cáo chuyên đề KCN.</p></div>`;
+  return h;
+}
+function popXa(x){
+  const kb=kbOf(), bk=baseOf(kb); let h=`<div class="pp"><div class="tg">Đơn vị hành chính</div><h3>${esc(x.n)}</h3>`;
+  if(x.ng&&kb!==39) h+=`<table class="t"><tr><th></th><th>KB${kb}</th>${kb===bk?"":`<th>KB${bk}</th>`}</tr><tr><td>Diện ngập ≥ 0,2 m (ha)</td><td>${nf(x.ng[kb])}</td>${kb===bk?"":`<td>${nf(x.ng[bk])}</td>`}</tr></table>`;
+  else h+=`<p>Không có thống kê ngập cho đơn vị này trong kịch bản đang chọn.</p>`;
+  return h+`</div>`;
+}
+function klHtml(){
+  const c=(t,p,cl,st)=>`<div class="card ${cl||""} ${st?"lnk":""}" ${st?`data-st="${st}" title="Xem trên bản đồ"`:""}><h4>${t}</h4><p>${p}</p></div>`;
+  return `<div class="ttl">Kết luận chính</div><p class="sub">Tổng hợp từ 44 kịch bản tiêu; số bình quân là trung bình cộng mức giảm của từng tổ hợp.</p>
+  <div class="big">
+   <div class="kpi dark"><div class="v">−35,2 %</div><div class="l">diện ngập với PA3, bình quân TH1 – TH6 (15,1 – 100 %)</div></div>
+   <div class="kpi dark"><div class="v">−74,1 %</div><div class="l">diện ngập với PA4, bình quân TH1 – TH6 (46,4 – 100 %)</div></div>
+   <div class="kpi"><div class="v">+26 %</div><div class="l">tổng lượng tiêu với PA3, bình quân mưa 10 % (11 – 43 %)</div></div>
+   <div class="kpi"><div class="v">−34 % · −76 %</div><div class="l">khu dân cư ngập: PA3 · PA4</div></div>
+  </div>
+  <div class="blk"><h3>Phương án đề xuất</h3>
+   ${c("PA3 có mở rộng ba cống (KB37) là giai đoạn đầu tư","Cống và kênh dẫn nước; hai trạm bơm tạo năng lực tiêu độc lập với mực nước sông. Riêng mưa 10 %: giảm bình quân 18,9 % diện ngập (15,1 – 22,9 %).")}
+   ${c("PA4 (KB10) là mục tiêu hoàn chỉnh","Nạo vét toàn hệ thống với cùng công suất bơm: mưa 10 % giảm bình quân 61,3 % diện ngập; giảm thêm 9.639 – 13.060 ha so với PA3.")}
+  </div>
+  <div class="blk"><h3>Hiệu quả từng công trình</h3>
+   ${c("Cống An Thổ","Q max +8 ÷ +20 %, lượng tiêu +10 ÷ +22 %; 524 – 558 m³/s khi nạo vét. Mở rộng 3 × 20 m là cần thiết.","","antho")}
+   ${c("Cống Kênh Cầu","4 × 5 m xấp xỉ hiện trạng; V 1,44 – 2,17 m/s khi BĐKH, mưa 2 %. Đề xuất 4 × 7 m.","o","kenhcau")}
+   ${c("Cống Neo, Bá Thủy","Q tăng 1,5 – 2,3 lần khi nạo vét; 2 × 25 m giảm vận tốc 15 – 18 %. Tổn thất qua cống Neo 0,08 → 0,05 m, Bá Thủy 0,18 → 0,07 m; mực nước thượng lưu hạ 6 cm (TH2). Đề xuất 2 × 25 m.","o","neo")}
+   ${c("Cống Lực Điền, Tranh","Mở cống hạ mực nước Kim Sơn 21 – 45 cm, KCN giảm ngập 25 – 95 %. Mở có điều kiện, gắn với TB Nam Kẻ Sặt.","","lucdien")}
+   ${c("Âu và TB Cầu Cất","Âu tự chảy 98 – 111 giờ khi triều thấp, 0 – 16 giờ khi sông có lũ. Trạm bơm cần thiết; xét 75 – 90 m³/s.","","caucat")}
+   ${c("TB Nam Kẻ Sặt","Bể hút hạ 56 cm; 90 m³/s giảm thêm 893 – 1.136 ha so với 60 m³/s. Cần thiết; giữ 90 m³/s.","","nks")}
+   ${c("Mở rộng ba cống (KB37)","Kênh Cầu 4 × 7 m; Neo, Bá Thủy 2 × 25 m: giảm thêm 1.259 ha (4,9 %) ở TH2.","o")}
+   ${c("Tiêu triệt để toàn hệ thống (KB38)","Giữ toàn bộ nước trong kênh thì mực nước cao hơn 0,5 – 1,9 m; chỉ tôn bờ phải nâng 0,7 – 2,2 m. Cần mặt cắt PA4 cho Cửu An, Đình Đào; Kim Sơn mở đáy thêm 6 – 25 m, Tràng Kỷ 18 m. Khi đó lượng tiêu ra sông tăng 83 %.","o")}
+   ${c("Tiêu cho các KCN, đô thị (KB39)","Hồ điều hòa, bờ bao, tôn bờ Kim Sơn, cải tạo Bần – Vũ Xá: diện ngập trong các KCN giảm từ 377 xuống 52 ha theo báo cáo chuyên đề.","o")}
+   ${c("Cấp nước tưới và lấy nước ngược (KB45, KB51 – KB54)","Mực nước mùa khô giữ trong khoảng khống chế của quy trình vận hành. Cống An Thổ mới rộng 60 m (70 m khi mở âu) so với 56 m: khẩu độ lấy nước ngược tăng 7 – 25 %; tháng 3/2024 triều chỉ cao hơn +0,9 m khoảng 2,3 giờ/ngày nên lượng lấy do triều và độ mặn quyết định.","","antho")}
+   ${c("Chuyển âu Cầu Cất thành cống tiêu (KB55, KB56)","Cống 40 m, triều thực tế: tự chảy 104 giờ, 42,5 triệu m³; lượng bơm giảm 68 %; mực nước thượng lưu Cầu Cất hạ 0,76 m; diện ngập giảm 2.872 ha (−16,7 %). Giữ trạm bơm 60 m³/s cho khi triều cao, sông có lũ.","o","caucat")}
+   ${c("Phân vùng tiêu","76 tiểu vùng: 53 tự chảy, bơm vào kênh trục (133.559 ha, 67,1 %); 23 tiêu động lực ra sông ngoài (65.437 ha, 32,9 %); 25 tiểu vùng đô thị – công nghiệp (18.272 ha). Bật lớp “Phân vùng tiêu” để xem.")}
+   ${c("Trạm bơm tiêu ra sông ngoài (Bảng 36)","31 trạm, 467,4 m³/s. 14 tiểu vùng nông nghiệp đáp ứng 67 % lưu lượng tiêu thiết kế P = 10 % (41 – 97 %), năm 2050 còn 37 %. Đại Đồng Thành 12 %, Kênh Vàng – Nhất Trai 21 % khi nhận thêm KCN, sân bay. Bật lớp “Tiêu động lực ra sông ngoài” để xem.")}
+   ${c("Rủi ro còn lại","BĐKH và đô thị hóa làm diện ngập tăng 34 %; với mưa 2 % mực nước kênh Kim Sơn vượt đỉnh kè.","n")}
+  </div>
+  <div class="blk"><h3>Kiến nghị</h3><ol class="kn">
+   <li><div><b>Quy mô hai trạm bơm</b>Nam Kẻ Sặt 90 m³/s; Cầu Cất tối thiểu 60, xét 75 – 90 m³/s</div></li>
+   <li><div><b>Mở rộng ba cống trục chính</b>Kênh Cầu 4 × 7 m; Neo, Bá Thủy 2 × 25 m</div></li>
+   <li><div><b>Nạo vét toàn hệ thống</b>Thiết kế An Thổ, kênh dẫn Nam Kẻ Sặt theo điều kiện KB10</div></li>
+   <li><div><b>Vận hành Lực Điền, Tranh</b>Mở khi triều thấp, Nam Kẻ Sặt còn dư công suất; đưa vào quy trình</div></li>
+   <li><div><b>Tiêu cho các KCN, đô thị</b>Hồ điều hòa bắt buộc, giới hạn lưu lượng xả; tôn bờ Kim Sơn K20 – K33</div></li>
+   <li><div><b>Năng lực kênh trục</b>PA4 cho Cửu An, Đình Đào; mở rộng thêm Kim Sơn, Tràng Kỷ</div></li>
+   <li><div><b>Trạm bơm nội đồng</b>Kiểm định, tu bổ 311 trạm; nguồn điện dự phòng</div></li>
+   <li><div><b>Dữ liệu và điều hành</b>Khảo sát kênh cấp 2, 3; DEM UAV/LiDAR; SCADA, bơm sớm theo dự báo</div></li>
+  </ol></div>
+  <div class="note"><b>Cách đọc bản đồ.</b> Lớp ngập là độ sâu lớn nhất từ kết quả 2 chiều, ô lưới 20 m. Hiệu ứng dòng chảy là sơ đồ hướng tiêu về cửa tiêu gần nhất theo mạng kênh, không phải trường vận tốc của mô hình; tốc độ chấm chạy không tỷ lệ với lưu lượng. Vị trí cống Cầu Xe và Xuân Quan là gần đúng. Mực nước theo hệ cao độ thủy lợi Bắc Hưng Hải.</div>`;
+}
+Promise.resolve([window.__B,window.__S]).then(([b,s])=>{B=b;S=s;init()}).catch(e=>{$("#load").textContent="Không tải được dữ liệu: "+e.message});
+</script>
+</body>
+</html>

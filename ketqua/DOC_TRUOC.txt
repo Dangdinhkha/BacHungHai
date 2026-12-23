@@ -1,0 +1,12 @@
+WebGIS kết quả mô hình thủy lực HTTL Bắc Hưng Hải
+
+Mở file index.html bằng Chrome hoặc Edge (bấm đúp). Không cần cài đặt, không cần máy chủ.
+Giữ nguyên cấu trúc thư mục: index.html, leaflet.js, leaflet.css, data\, img\.
+Phông chữ tải từ Google Fonts khi có mạng; không có mạng trang vẫn chạy với phông mặc định.
+
+Bản trực tuyến: https://claude.ai/artifact/6JTB2d3Z2uDLD3YvNzVvfs
+
+Cập nhật 23/12/2026: thêm KB55, KB56 (cống Cầu Cất), KB45 (tưới, kèm KB51 – KB54), lớp phân vùng tiêu 76 tiểu vùng,
+lớp tiêu động lực ra sông ngoài (trạm bơm Bảng 36), ảnh thực địa tại Neo, Bá Thủy, Lực Điền, Cầu Cất, My Động.
+Tệp mới: data\them.js; img\kb55.png, kb56.png, f10_kb55_56.png, td_*.jpg. Bản trực tuyến ở liên kết trên chưa được cập nhật.
+Bổ sung 23/12/2026 (2): lớp nạo vét kênh (35 km và PA4) và 10 mặt cắt kênh điển hình (img\mc_*.jpg).
